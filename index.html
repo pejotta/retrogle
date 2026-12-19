@@ -30,10 +30,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 16px;
+      padding: 0 14px;
       background: linear-gradient(180deg, #162235 0%, #0b1220 100%);
       border-bottom: 1px solid var(--border);
-      gap: 12px;
+      gap: 10px;
     }
 
     .brand {
@@ -53,7 +53,7 @@
       border-radius: 50%;
     }
 
-    .top-controls {
+    .top-controls, .top-right {
       display: flex;
       align-items: center;
       gap: 6px;
@@ -96,33 +96,53 @@
       padding: 14px 16px;
     }
 
-    /* Laterais de anúncios (300x600 ou 2x 300x250) */
+    /* Laterais de anúncios */
     .ad-sidebar {
       width: 300px;
       height: 100%;
-      max-height: 550px;
+      max-height: 600px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       gap: 12px;
+      overflow: hidden;
     }
 
-    .ad-box-tall {
+    .ad-slot {
       width: 300px;
-      height: 100%;
-      max-height: 270px;
-      background: #d8d8d0;
-      color: #1e293b;
-      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px dashed rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
-      font-weight: 700;
-      font-size: 18px;
-      line-height: 1.4;
       overflow: hidden;
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .ad-slot.slot-full {
+      height: 100%;
+      max-height: 600px;
+    }
+
+    .ad-slot.slot-half {
+      height: 250px;
+    }
+
+    .ad-slot img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .ad-slot.has-content {
+      border: none;
+      background: transparent;
     }
 
     /* Área central da TV */
@@ -137,7 +157,6 @@
       min-width: 0;
     }
 
-    /* Moldura da TV Philips (substitua o background pela sua imagem limpa da TV se quiser) */
     .tv-bezel {
       position: relative;
       width: min(100%, 780px);
@@ -171,11 +190,8 @@
       display: none;
     }
 
-    .tv-bezel.tv-on #ytPlayer {
-      display: block;
-    }
+    .tv-bezel.tv-on #ytPlayer { display: block; }
 
-    /* Tela desligada */
     .power-off-screen {
       position: absolute;
       inset: 0;
@@ -203,11 +219,8 @@
       cursor: pointer;
     }
 
-    .tv-bezel.tv-on .power-off-screen {
-      display: none;
-    }
+    .tv-bezel.tv-on .power-off-screen { display: none; }
 
-    /* Filtro CRT */
     .crt-overlay {
       position: absolute;
       inset: 0;
@@ -226,11 +239,8 @@
       transition: opacity 0.2s ease;
     }
 
-    .tv-bezel.tv-on:not(.crt-off) .crt-overlay {
-      opacity: 1;
-    }
+    .tv-bezel.tv-on:not(.crt-off) .crt-overlay { opacity: 1; }
 
-    /* Chuvisco */
     .static-noise {
       position: absolute;
       inset: 0;
@@ -245,7 +255,6 @@
 
     .static-noise.active { opacity: 0.92; }
 
-    /* OSD verde */
     .channel-osd {
       position: absolute;
       top: 10px;
@@ -263,7 +272,6 @@
 
     .channel-osd.show { opacity: 1; }
 
-    /* Detalhe inferior da moldura */
     .tv-chin {
       position: absolute;
       bottom: 7px;
@@ -291,7 +299,6 @@
       box-shadow: 0 0 8px #22c55e;
     }
 
-    /* Faixa de informações sobre a programação */
     .program-info {
       width: min(100%, 780px);
       background: #d8d8d0;
@@ -304,13 +311,138 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
     }
 
+    /* MODAL DO PAINEL DE CONTROLE */
+    .admin-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .admin-backdrop.open { display: flex; }
+
+    .admin-modal {
+      width: 100%;
+      max-width: 860px;
+      max-height: 90dvh;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    .admin-header {
+      padding: 12px 16px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 16px;
+      background: #0b1220;
+      border-bottom: 1px solid #1e293b;
+      flex-wrap: wrap;
+    }
+
+    .admin-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-pane { display: none; flex-direction: column; gap: 12px; }
+    .tab-pane.active { display: flex; }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-group label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .field-group input,
+    .field-group select,
+    .field-group textarea {
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      color: #f8fafc;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .field-group textarea {
+      min-height: 76px;
+      font-family: monospace;
+      resize: vertical;
+    }
+
+    .card-box {
+      background: #162032;
+      border: 1px solid #2c3e55;
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .row-inline {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .row-inline > input, .row-inline > select { flex: 1; min-width: 140px; }
+
+    .btn-danger {
+      background: #7f1d1d;
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+
+    .btn-save {
+      background: #0369a1;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+
+    .admin-footer {
+      padding: 12px 16px;
+      background: #1e293b;
+      border-top: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     @media (max-width: 1180px) {
-      .main-stage {
-        grid-template-columns: 1fr;
-      }
-      .ad-sidebar {
-        display: none;
-      }
+      .main-stage { grid-template-columns: 1fr; }
+      .ad-sidebar { display: none; }
     }
   </style>
 </head>
@@ -318,7 +450,7 @@
 
   <header class="topbar">
     <div class="brand">
-      <img src="assets/logo-retrogle.webp" alt="Logo Retrôgle" />
+      <img src="/assets/logo-retrogle.webp" alt="Logo Retrôgle" />
       <span>TV RETRÔGLE</span>
     </div>
 
@@ -329,24 +461,18 @@
       <button class="hud-btn" onclick="changeChannel(1)">CH+</button>
       <button class="hud-btn" onclick="adjustVolume(-15)">VOL-</button>
       <button class="hud-btn" onclick="adjustVolume(15)">VOL+</button>
-      <a class="hud-btn" href="https://www.retrogle.online" target="_blank" rel="noopener">DOAÇÃO</a>
+      <span id="customMenuLinks" style="display:flex;gap:6px;"></span>
     </div>
 
-    <a class="hud-btn" href="https://www.retrogle.online">Buscador</a>
+    <div class="top-right">
+      <button class="hud-btn" onclick="openAdmin()">⚙️ Painel</button>
+      <a class="hud-btn" id="buscadorLink" href="https://www.retrogle.online">Buscador</a>
+    </div>
   </header>
 
   <main class="main-stage">
-    <!-- Banner Lateral Esquerdo -->
-    <aside class="ad-sidebar" id="adLeft">
-      <div class="ad-box-tall">
-        <script src='//123ads.com.br/home/banner.php?id=PU258346971&t=300'></script>
-      </div>
-      <div class="ad-box-tall">
-        <script src='//123ads.com.br/home/banner.php?id=PU258346971&t=300'></script>
-      </div>
-    </aside>
+    <aside class="ad-sidebar" id="adLeft"></aside>
 
-    <!-- TV Central -->
     <section class="tv-center">
       <div class="tv-bezel crt-off" id="tvBezel">
         <div class="tv-screen">
@@ -370,40 +496,128 @@
       </div>
     </section>
 
-    <!-- Banner Lateral Direito -->
-    <aside class="ad-sidebar" id="adRight">
-      <div class="ad-box-tall">
-        <script src='//123ads.com.br/home/banner.php?id=PU258346971&t=300'></script>
-      </div>
-      <div class="ad-box-tall">
-        <script src='//123ads.com.br/home/banner.php?id=PU258346971&t=300'></script>
-      </div>
-    </aside>
+    <aside class="ad-sidebar" id="adRight"></aside>
   </main>
+
+  <!-- PAINEL DE CONTROLE LOCAL -->
+  <div class="admin-backdrop" id="adminBackdrop">
+    <div class="admin-modal">
+      <div class="admin-header">
+        <strong>⚙️ Painel Local — TV Retrôgle</strong>
+        <button class="hud-btn" onclick="closeAdmin()">✕ Fechar</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="hud-btn active" data-tab="tab-channels" onclick="switchTab(this)">Canais & Vídeos</button>
+        <button class="hud-btn" data-tab="tab-banners" onclick="switchTab(this)">Banners</button>
+        <button class="hud-btn" data-tab="tab-menu" onclick="switchTab(this)">Menu & Links</button>
+      </div>
+
+      <div class="admin-body">
+        <!-- Aba Canais -->
+        <div class="tab-pane active" id="tab-channels">
+          <div id="channelsEditor"></div>
+          <button class="hud-btn btn-save" onclick="addChannel()">+ Adicionar Canal</button>
+        </div>
+
+        <!-- Aba Banners -->
+        <div class="tab-pane" id="tab-banners">
+          <div class="card-box">
+            <strong>Lateral Esquerda</strong>
+            <div class="field-group">
+              <label>Modo de exibição</label>
+              <select id="leftMode" onchange="renderBannerInputs('left')">
+                <option value="single">1 Banner (até 300×600)</option>
+                <option value="double">2 Banners (300×250 empilhados)</option>
+              </select>
+            </div>
+            <div id="leftSlotsEditor"></div>
+          </div>
+
+          <div class="card-box">
+            <strong>Lateral Direita</strong>
+            <div class="field-group">
+              <label>Modo de exibição</label>
+              <select id="rightMode" onchange="renderBannerInputs('right')">
+                <option value="single">1 Banner (até 300×600)</option>
+                <option value="double">2 Banners (300×250 empilhados)</option>
+              </select>
+            </div>
+            <div id="rightSlotsEditor"></div>
+          </div>
+        </div>
+
+        <!-- Aba Menu -->
+        <div class="tab-pane" id="tab-menu">
+          <div class="field-group">
+            <label>Link do botão "Buscador"</label>
+            <input type="text" id="cfgBuscador" />
+          </div>
+          <div class="card-box">
+            <strong>Links extras na barra superior (ex.: DOAÇÃO, Rádio, Jogos)</strong>
+            <div id="menuLinksEditor"></div>
+            <button class="hud-btn" onclick="addMenuLink()">+ Adicionar Link</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-footer">
+        <div class="row-inline">
+          <button class="hud-btn" onclick="exportConfig()">⬇ Exportar JSON</button>
+          <button class="hud-btn" onclick="document.getElementById('importFile').click()">⬆ Importar JSON</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importConfig(event)" />
+          <button class="hud-btn btn-danger" onclick="resetConfig()">Restaurar Padrão</button>
+        </div>
+        <button class="hud-btn btn-save" onclick="saveAdmin()">💾 Salvar e Aplicar</button>
+      </div>
+    </div>
+  </div>
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
-    const channels = [
-      {
-        num: "CH 01",
-        name: "Propagandas Clássicas BR",
-        desc: "Comerciais marcantes da TV brasileira",
-        videos: ["dQw4w9WgXcQ", "M7lc1UVf-VE"]
-      },
-      {
-        num: "CH 02",
-        name: "Vinhetas & Aberturas Retrô",
-        desc: "Aberturas de desenhos e programas antigos",
-        videos: ["M7lc1UVf-VE", "dQw4w9WgXcQ"]
-      },
-      {
-        num: "CH 03",
-        name: "Clipes Anos 2000",
-        desc: "Sucessos nostálgicos em sequência",
-        videos: ["dQw4w9WgXcQ", "M7lc1UVf-VE"]
-      }
-    ];
+    const STORAGE_KEY = 'tv_retrogle_config_v1';
 
+    const DEFAULT_CONFIG = {
+      buscadorUrl: 'https://www.retrogle.online',
+      menuLinks: [
+        { label: 'DOAÇÃO', url: 'https://www.retrogle.online' }
+      ],
+      channels: [
+        {
+          num: 'CH 01',
+          name: 'Propagandas Clássicas BR',
+          desc: 'Comerciais marcantes da TV brasileira',
+          videos: ['dQw4w9WgXcQ', 'M7lc1UVf-VE']
+        },
+        {
+          num: 'CH 02',
+          name: 'Vinhetas & Aberturas Retrô',
+          desc: 'Aberturas de desenhos e programas antigos',
+          videos: ['M7lc1UVf-VE', 'dQw4w9WgXcQ']
+        },
+        {
+          num: 'CH 03',
+          name: 'Clipes Anos 2000',
+          desc: 'Sucessos nostálgicos em sequência',
+          videos: ['dQw4w9WgXcQ', 'M7lc1UVf-VE']
+        }
+      ],
+      banners: {
+        leftMode: 'single',
+        left: [
+          { type: 'placeholder', img: '', url: '', html: '' },
+          { type: 'placeholder', img: '', url: '', html: '' }
+        ],
+        rightMode: 'single',
+        right: [
+          { type: 'placeholder', img: '', url: '', html: '' },
+          { type: 'placeholder', img: '', url: '', html: '' }
+        ]
+      }
+    };
+
+    let config = loadConfig();
+    let draftConfig = null;
     let currentChannel = 0;
     let currentVideoIndex = 0;
     let isPoweredOn = false;
@@ -412,27 +626,108 @@
     let volumeLevel = 70;
     let osdTimer = null;
 
-    function onYouTubeIframeAPIReady() {
-      apiReady = true;
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
     }
 
+    function extractYoutubeId(input) {
+      const s = (input || '').trim();
+      const match = s.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+      if (match) return match[1];
+      return s;
+    }
+
+    /* Renderiza scripts/HTML de redes de anúncio corretamente */
+    function injectAdCode(container, html) {
+      container.innerHTML = '';
+      const temp = document.createElement('div');
+      temp.innerHTML = html;
+
+      Array.from(temp.childNodes).forEach(node => {
+        if (node.tagName === 'SCRIPT') {
+          const script = document.createElement('script');
+          Array.from(node.attributes).forEach(attr => script.setAttribute(attr.name, attr.value));
+          script.textContent = node.textContent;
+          container.appendChild(script);
+        } else {
+          container.appendChild(node.cloneNode(true));
+        }
+      });
+    }
+
+    function renderSideBanners(side) {
+      const container = document.getElementById(side === 'left' ? 'adLeft' : 'adRight');
+      container.innerHTML = '';
+      const mode = config.banners[side + 'Mode'] || 'single';
+      const slots = mode === 'double' ? [0, 1] : [0];
+
+      slots.forEach(idx => {
+        const data = config.banners[side][idx] || { type: 'placeholder' };
+        const el = document.createElement('div');
+        el.className = 'ad-slot ' + (mode === 'double' ? 'slot-half' : 'slot-full');
+
+        if (data.type === 'image' && data.img) {
+          el.classList.add('has-content');
+          const a = document.createElement('a');
+          a.href = data.url || '#';
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          const img = document.createElement('img');
+          img.src = data.img;
+          img.alt = 'Publicidade';
+          a.appendChild(img);
+          el.appendChild(a);
+        } else if (data.type === 'html' && data.html && data.html.trim()) {
+          el.classList.add('has-content');
+          injectAdCode(el, data.html);
+        } else {
+          el.innerHTML = mode === 'double' ? 'Espaço Banner<br>300×250' : 'Espaço Banner<br>300×600<br>(ou 2× 300×250)';
+        }
+        container.appendChild(el);
+      });
+    }
+
+    function applyConfigToSite() {
+      document.getElementById('buscadorLink').href = config.buscadorUrl || 'https://www.retrogle.online';
+
+      const menuWrap = document.getElementById('customMenuLinks');
+      menuWrap.innerHTML = '';
+      (config.menuLinks || []).forEach(link => {
+        const a = document.createElement('a');
+        a.className = 'hud-btn';
+        a.href = link.url || '#';
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = link.label || 'LINK';
+        menuWrap.appendChild(a);
+      });
+
+      renderSideBanners('left');
+      renderSideBanners('right');
+      if (currentChannel >= config.channels.length) currentChannel = 0;
+      updateProgramInfo();
+    }
+
+    /* YouTube Player */
+    function onYouTubeIframeAPIReady() { apiReady = true; }
+
     function createOrLoadPlayer() {
-      const vid = channels[currentChannel].videos[currentVideoIndex];
-      if (!apiReady) return;
+      const ch = config.channels[currentChannel];
+      if (!ch || !ch.videos.length || !apiReady) return;
+      const vid = extractYoutubeId(ch.videos[currentVideoIndex] || ch.videos[0]);
 
       if (!player) {
         player = new YT.Player('ytPlayer', {
           videoId: vid,
           playerVars: { autoplay: 1, rel: 0, modestbranding: 1 },
           events: {
-            onReady: function(e) {
-              e.target.setVolume(volumeLevel);
-              e.target.playVideo();
-            },
-            onStateChange: function(e) {
-              if (e.data === YT.PlayerState.ENDED) nextVideo();
-            },
-            onError: function() { nextVideo(); }
+            onReady: e => { e.target.setVolume(volumeLevel); e.target.playVideo(); },
+            onStateChange: e => { if (e.data === YT.PlayerState.ENDED) nextVideo(); },
+            onError: () => nextVideo()
           }
         });
       } else {
@@ -441,9 +736,9 @@
     }
 
     function updateProgramInfo() {
-      const ch = channels[currentChannel];
+      const ch = config.channels[currentChannel];
       const info = document.getElementById('programInfo');
-      if (!isPoweredOn) {
+      if (!isPoweredOn || !ch) {
         info.textContent = 'Informações sobre a programação — Clique em "LIGAR TV" para sintonizar';
       } else {
         info.textContent = `${ch.num} — ${ch.name} • ${ch.desc}`;
@@ -452,17 +747,15 @@
 
     function togglePower() {
       isPoweredOn = !isPoweredOn;
-      const bezel = document.getElementById('tvBezel');
+      document.getElementById('tvBezel').classList.toggle('tv-on', isPoweredOn);
       const topBtn = document.getElementById('btnPowerTop');
-
-      bezel.classList.toggle('tv-on', isPoweredOn);
       topBtn.textContent = isPoweredOn ? 'DESLIGAR' : 'LIGAR TV';
       topBtn.classList.toggle('active', isPoweredOn);
       updateProgramInfo();
 
       if (isPoweredOn) {
         triggerStatic(400);
-        showOSD(channels[currentChannel].num);
+        showOSD(config.channels[currentChannel]?.num || 'CH 01');
         createOrLoadPlayer();
       } else if (player && player.stopVideo) {
         player.stopVideo();
@@ -476,21 +769,20 @@
     }
 
     function changeChannel(dir) {
-      currentChannel = (currentChannel + dir + channels.length) % channels.length;
+      if (!config.channels.length) return;
+      currentChannel = (currentChannel + dir + config.channels.length) % config.channels.length;
       currentVideoIndex = 0;
-      if (!isPoweredOn) {
-        togglePower();
-        return;
-      }
+      if (!isPoweredOn) { togglePower(); return; }
       updateProgramInfo();
       triggerStatic(350);
-      showOSD(channels[currentChannel].num);
+      showOSD(config.channels[currentChannel].num);
       createOrLoadPlayer();
     }
 
     function nextVideo() {
-      const vids = channels[currentChannel].videos;
-      currentVideoIndex = (currentVideoIndex + 1) % vids.length;
+      const ch = config.channels[currentChannel];
+      if (!ch || !ch.videos.length) return;
+      currentVideoIndex = (currentVideoIndex + 1) % ch.videos.length;
       if (!isPoweredOn) return;
       triggerStatic(280);
       createOrLoadPlayer();
@@ -498,9 +790,7 @@
 
     function adjustVolume(delta) {
       volumeLevel = Math.max(0, Math.min(100, volumeLevel + delta));
-      if (player && player.setVolume) {
-        player.setVolume(volumeLevel);
-      }
+      if (player && player.setVolume) player.setVolume(volumeLevel);
       showOSD(`VOL ${volumeLevel}%`);
     }
 
@@ -520,6 +810,176 @@
       clearTimeout(osdTimer);
       osdTimer = setTimeout(() => osd.classList.remove('show'), 2200);
     }
+
+    /* FUNÇÕES DO PAINEL LOCAL */
+    function openAdmin() {
+      draftConfig = JSON.parse(JSON.stringify(config));
+      renderChannelsEditor();
+      document.getElementById('leftMode').value = draftConfig.banners.leftMode || 'single';
+      document.getElementById('rightMode').value = draftConfig.banners.rightMode || 'single';
+      renderBannerInputs('left');
+      renderBannerInputs('right');
+      document.getElementById('cfgBuscador').value = draftConfig.buscadorUrl || '';
+      renderMenuEditor();
+      document.getElementById('adminBackdrop').classList.add('open');
+    }
+
+    function closeAdmin() {
+      document.getElementById('adminBackdrop').classList.remove('open');
+    }
+
+    function switchTab(btn) {
+      document.querySelectorAll('.admin-tabs .hud-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    }
+
+    function renderChannelsEditor() {
+      const wrap = document.getElementById('channelsEditor');
+      wrap.innerHTML = '';
+      draftConfig.channels.forEach((ch, idx) => {
+        const box = document.createElement('div');
+        box.className = 'card-box';
+        box.style.marginBottom = '10px';
+        box.innerHTML = `
+          <div class="row-inline">
+            <input type="text" value="${ch.num}" placeholder="CH 01" onchange="draftConfig.channels[${idx}].num=this.value" />
+            <input type="text" value="${ch.name}" placeholder="Nome do canal" onchange="draftConfig.channels[${idx}].name=this.value" />
+            <button class="hud-btn btn-danger" onclick="removeChannel(${idx})">Remover</button>
+          </div>
+          <div class="field-group">
+            <label>Descrição da programação</label>
+            <input type="text" value="${ch.desc}" onchange="draftConfig.channels[${idx}].desc=this.value" />
+          </div>
+          <div class="field-group">
+            <label>Vídeos do YouTube (1 ID ou URL por linha)</label>
+            <textarea onchange="draftConfig.channels[${idx}].videos=this.value.split('\\n').map(s=>s.trim()).filter(Boolean)">${ch.videos.join('\n')}</textarea>
+          </div>
+        `;
+        wrap.appendChild(box);
+      });
+    }
+
+    function addChannel() {
+      const n = String(draftConfig.channels.length + 1).padStart(2, '0');
+      draftConfig.channels.push({ num: `CH ${n}`, name: 'Novo Canal', desc: 'Descrição', videos: [] });
+      renderChannelsEditor();
+    }
+
+    function removeChannel(idx) {
+      draftConfig.channels.splice(idx, 1);
+      renderChannelsEditor();
+    }
+
+    function renderBannerInputs(side) {
+      const mode = document.getElementById(side + 'Mode').value;
+      draftConfig.banners[side + 'Mode'] = mode;
+      const wrap = document.getElementById(side + 'SlotsEditor');
+      wrap.innerHTML = '';
+      const count = mode === 'double' ? 2 : 1;
+
+      for (let i = 0; i < count; i++) {
+        const slot = draftConfig.banners[side][i] || { type: 'placeholder', img: '', url: '', html: '' };
+        draftConfig.banners[side][i] = slot;
+        const box = document.createElement('div');
+        box.className = 'card-box';
+        box.style.marginTop = '8px';
+        box.innerHTML = `
+          <div class="field-group">
+            <label>Slot ${i + 1} — Tipo</label>
+            <select onchange="draftConfig.banners['${side}'][${i}].type=this.value; renderBannerInputs('${side}')">
+              <option value="placeholder" ${slot.type === 'placeholder' ? 'selected' : ''}>Vazio (Placeholder)</option>
+              <option value="image" ${slot.type === 'image' ? 'selected' : ''}>Imagem + Link</option>
+              <option value="html" ${slot.type === 'html' ? 'selected' : ''}>HTML / Iframe / Script de Rede</option>
+            </select>
+          </div>
+          ${slot.type === 'image' ? `
+            <div class="field-group">
+              <label>URL da Imagem</label>
+              <input type="text" value="${slot.img || ''}" onchange="draftConfig.banners['${side}'][${i}].img=this.value" />
+            </div>
+            <div class="field-group">
+              <label>Link de destino</label>
+              <input type="text" value="${slot.url || ''}" onchange="draftConfig.banners['${side}'][${i}].url=this.value" />
+            </div>
+          ` : ''}
+          ${slot.type === 'html' ? `
+            <div class="field-group">
+              <label>Código HTML / Script / Iframe</label>
+              <textarea onchange="draftConfig.banners['${side}'][${i}].html=this.value">${slot.html || ''}</textarea>
+            </div>
+          ` : ''}
+        `;
+        wrap.appendChild(box);
+      }
+    }
+
+    function renderMenuEditor() {
+      const wrap = document.getElementById('menuLinksEditor');
+      wrap.innerHTML = '';
+      draftConfig.menuLinks.forEach((link, idx) => {
+        const row = document.createElement('div');
+        row.className = 'row-inline';
+        row.innerHTML = `
+          <input type="text" value="${link.label}" placeholder="Texto" onchange="draftConfig.menuLinks[${idx}].label=this.value" />
+          <input type="text" value="${link.url}" placeholder="https://..." onchange="draftConfig.menuLinks[${idx}].url=this.value" />
+          <button class="hud-btn btn-danger" onclick="draftConfig.menuLinks.splice(${idx},1); renderMenuEditor()">✕</button>
+        `;
+        wrap.appendChild(row);
+      });
+    }
+
+    function addMenuLink() {
+      draftConfig.menuLinks.push({ label: 'NOVO LINK', url: 'https://www.retrogle.online' });
+      renderMenuEditor();
+    }
+
+    function saveAdmin() {
+      draftConfig.buscadorUrl = document.getElementById('cfgBuscador').value.trim();
+      config = JSON.parse(JSON.stringify(draftConfig));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+      applyConfigToSite();
+      closeAdmin();
+    }
+
+    function exportConfig() {
+      const blob = new Blob([JSON.stringify(draftConfig || config, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'tv-retrogle-config.json';
+      a.click();
+    }
+
+    function importConfig(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          draftConfig = JSON.parse(reader.result);
+          renderChannelsEditor();
+          renderBannerInputs('left');
+          renderBannerInputs('right');
+          document.getElementById('cfgBuscador').value = draftConfig.buscadorUrl || '';
+          renderMenuEditor();
+          alert('JSON carregado! Clique em "Salvar e Aplicar".');
+        } catch (err) {
+          alert('Arquivo JSON inválido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetConfig() {
+      if (!confirm('Restaurar canais, banners e links padrão?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      applyConfigToSite();
+      closeAdmin();
+    }
+
+    applyConfigToSite();
   </script>
 </body>
 </html>
