@@ -6,7 +6,7 @@
   <title>TV Retrôgle — Programação Nostálgica</title>
   <style>
     :root {
-      --topbar-h: 48px;
+      --topbar-h: 46px;
       --accent: #38bdf8;
     }
 
@@ -16,19 +16,19 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      background: #090d14;
+      background: #060b14;
       color: #f8fafc;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
-    /* Barra superior compacta */
+    /* Barra superior compacta (sem rolagem) */
     .topbar {
       height: var(--topbar-h);
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 0 14px;
-      background: linear-gradient(180deg, #1b2432 0%, #0e141d 100%);
+      background: linear-gradient(180deg, #162235 0%, #0b1220 100%);
       border-bottom: 1px solid rgba(255, 255, 255, 0.14);
       gap: 10px;
     }
@@ -39,13 +39,13 @@
       gap: 8px;
       font-weight: 800;
       letter-spacing: 0.6px;
-      font-size: 15px;
+      font-size: 14px;
       white-space: nowrap;
     }
 
     .brand img {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       object-fit: contain;
       border-radius: 50%;
     }
@@ -53,7 +53,9 @@
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
     }
 
     .hud-btn {
@@ -67,83 +69,85 @@
       cursor: pointer;
       text-decoration: none;
       white-space: nowrap;
+      transition: 0.15s ease;
+    }
+
+    .hud-btn:hover {
+      border-color: var(--accent);
+      color: #fff;
     }
 
     .hud-btn.active {
-      background: #0284c7;
+      background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
       border-color: #7dd3fc;
       color: #fff;
     }
 
-    /* Palco único sem rolagem */
+    /* Palco único na primeira dobra */
     .viewport-stage {
       width: 100%;
       height: calc(100dvh - var(--topbar-h));
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 8px;
+      padding: 6px;
     }
 
-    /* Cena base (mesma proporção do rascunho) */
     .room-scene {
       position: relative;
-      width: min(100%, calc((100dvh - var(--topbar-h) - 16px) * 2.15));
+      width: min(100%, calc((100dvh - var(--topbar-h) - 12px) * 2.15));
       aspect-ratio: 2.15 / 1;
-      background: url('tv-philips.png') center / contain no-repeat;
+      background: url('/assets/cenario-tv-retrogle.webp') center / contain no-repeat;
       border-radius: 8px;
       overflow: hidden;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7);
     }
 
-    /* Slots de anúncio periféricos (ajuste % conforme o PNG final da sala) */
+    /* Slots periféricos de publicidade (injete scripts/iframes dentro de cada ID) */
     .ad-slot {
       position: absolute;
       display: flex;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      font-size: clamp(9px, 1vw, 13px);
-      font-weight: 800;
-      color: #fff;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
       overflow: hidden;
       z-index: 2;
+      background: transparent;
     }
 
     .ad-dvd {
-      top: 23.5%;
-      left: 38.2%;
-      width: 18.8%;
-      height: 7.2%;
-      border-radius: 3px;
+      top: 22.8%;
+      left: 34.5%;
+      width: 27.5%;
+      height: 8.6%;
+      border-radius: 4px;
     }
 
     .ad-frame {
-      top: 34.5%;
-      left: 5.3%;
-      width: 11.4%;
-      height: 15.2%;
+      top: 25.5%;
+      left: 4.5%;
+      width: 13.5%;
+      height: 22.5%;
     }
 
     .ad-tank {
       top: 56.5%;
-      right: 12.6%;
-      width: 7.6%;
-      height: 12.2%;
+      right: 13.2%;
+      width: 9.2%;
+      height: 15.5%;
     }
 
-    /* Tela da TV dentro da moldura Philips */
+    /* Tela da TV dentro da moldura */
     .tv-screen {
       position: absolute;
-      top: 35.8%;
-      left: 32.8%;
-      width: 34.4%;
-      height: 41.2%;
-      background: #05070b;
+      top: 38.2%;
+      left: 30.8%;
+      width: 38.5%;
+      height: 40.5%;
+      background: #05080f;
       overflow: hidden;
-      border-radius: 3px;
+      border-radius: 4px;
       z-index: 3;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.85);
     }
 
     #ytPlayer {
@@ -157,7 +161,7 @@
       display: block;
     }
 
-    /* Estado desligado */
+    /* Estado desligado ao carregar */
     .power-off-screen {
       position: absolute;
       inset: 0;
@@ -167,17 +171,19 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      background: radial-gradient(circle at center, #182230 0%, #05070b 85%);
-      color: #64748b;
+      background: radial-gradient(circle at center, #142238 0%, #05080f 85%);
+      color: #94a3b8;
       font-family: 'Courier New', monospace;
       font-size: clamp(10px, 1.1vw, 14px);
+      text-align: center;
+      padding: 8px;
     }
 
     .room-scene.tv-on .power-off-screen {
       display: none;
     }
 
-    /* Filtro CRT */
+    /* Filtro CRT ativável */
     .crt-overlay {
       position: absolute;
       inset: 0;
@@ -187,12 +193,12 @@
       background:
         repeating-linear-gradient(
           to bottom,
-          rgba(0, 0, 0, 0.2) 0px,
-          rgba(0, 0, 0, 0.2) 1px,
+          rgba(0, 0, 0, 0.22) 0px,
+          rgba(0, 0, 0, 0.22) 1px,
           transparent 1px,
           transparent 3px
         ),
-        radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.5) 100%);
+        radial-gradient(ellipse at center, transparent 56%, rgba(0, 0, 0, 0.52) 100%);
       transition: opacity 0.2s ease;
     }
 
@@ -215,11 +221,11 @@
 
     .static-noise.active { opacity: 0.92; }
 
-    /* OSD verde */
+    /* OSD verde do canal */
     .channel-osd {
       position: absolute;
       top: 8px;
-      right: 10px;
+      right: 12px;
       z-index: 7;
       pointer-events: none;
       font-family: 'Courier New', monospace;
@@ -233,7 +239,7 @@
 
     .channel-osd.show { opacity: 1; }
 
-    /* Controles físicos invisíveis/calibrados sobre a TV e o controle */
+    /* Hotspots clicáveis na TV e no controle remoto */
     .hotspot {
       position: absolute;
       z-index: 8;
@@ -243,39 +249,19 @@
     }
 
     .hotspot:hover {
-      outline: 2px solid rgba(56, 189, 248, 0.75);
+      outline: 2px solid rgba(56, 189, 248, 0.8);
       border-radius: 4px;
     }
 
-    /* Barra inferior da TV (CH+, CH-, ON/OFF) */
-    .tv-ch-prev  { top: 79.5%; left: 34.4%; width: 3.4%; height: 4.5%; }
-    .tv-ch-next  { top: 79.5%; left: 38.1%; width: 3.4%; height: 4.5%; }
-    .tv-power    { top: 79.5%; left: 61.8%; width: 4.2%; height: 4.5%; }
-
-    /* Botão ON na ponta do controle remoto no canto inferior direito */
+    .tv-ch-prev  { top: 84.5%; left: 33.4%; width: 3.6%; height: 4.5%; }
+    .tv-ch-next  { top: 84.5%; left: 37.3%; width: 3.6%; height: 4.5%; }
+    .tv-power    { top: 84.5%; left: 61.5%; width: 5.2%; height: 4.5%; }
     .remote-power {
-      bottom: 15.5%;
-      right: 9.8%;
-      width: 4.4%;
-      height: 7.5%;
+      bottom: 16.5%;
+      right: 9.2%;
+      width: 4.6%;
+      height: 8.5%;
       border-radius: 999px;
-    }
-
-    .power-led {
-      position: absolute;
-      top: 81.2%;
-      left: 50.8%;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #475569;
-      z-index: 8;
-      pointer-events: none;
-    }
-
-    .room-scene.tv-on .power-led {
-      background: #22c55e;
-      box-shadow: 0 0 8px #22c55e;
     }
   </style>
 </head>
@@ -299,12 +285,12 @@
   <main class="viewport-stage">
     <div class="room-scene crt-off" id="roomScene">
 
-      <!-- Espaços de anúncios periféricos (cole scripts/banners aqui) -->
-      <div class="ad-slot ad-dvd" id="adDvd">AD BANNER</div>
-      <div class="ad-slot ad-frame" id="adFrame">AD BANNER</div>
-      <div class="ad-slot ad-tank" id="adTank">AD BANNER</div>
+      <!-- Espaços periféricos de anúncios -->
+      <div class="ad-slot ad-dvd" id="adDvd"></div>
+      <div class="ad-slot ad-frame" id="adFrame"></div>
+      <div class="ad-slot ad-tank" id="adTank"></div>
 
-      <!-- Tela do Tubo -->
+      <!-- Tela da TV -->
       <div class="tv-screen">
         <div id="ytPlayer"></div>
         <div class="power-off-screen">
@@ -316,9 +302,7 @@
         <div class="channel-osd" id="channelOsd">CH 01</div>
       </div>
 
-      <span class="power-led" aria-hidden="true"></span>
-
-      <!-- Hotspots na moldura da TV e no controle remoto -->
+      <!-- Hotspots físicos -->
       <button class="hotspot tv-ch-prev" title="Canal anterior" onclick="changeChannel(-1)"></button>
       <button class="hotspot tv-ch-next" title="Próximo canal" onclick="changeChannel(1)"></button>
       <button class="hotspot tv-power" title="Ligar / Desligar TV" onclick="togglePower()"></button>
