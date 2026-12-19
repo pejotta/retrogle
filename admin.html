@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Admin — TV Retrôgle</title>
+  <style>
+    :root {
+      --bg: #070c14;
+      --panel: #0f172a;
+      --card: #162032;
+      --border: #2c3e55;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --danger: #991b1b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: #f8fafc;
+      min-height: 100dvh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .header {
+      padding: 14px 20px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .header h2 { font-size: 18px; display: flex; align-items: center; gap: 8px; }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 20px;
+      background: #0b1220;
+      border-bottom: 1px solid #1e293b;
+      flex-wrap: wrap;
+    }
+
+    .body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-pane { display: none; flex-direction: column; gap: 14px; }
+    .tab-pane.active { display: flex; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    input, select, textarea {
+      background: #020617;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    textarea {
+      min-height: 82px;
+      font-family: monospace;
+      resize: vertical;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .row > input, .row > select { flex: 1; min-width: 140px; }
+
+    button {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.15s ease;
+    }
+
+    button:hover { border-color: #38bdf8; color: #fff; }
+    button.primary { background: var(--accent); border-color: #38bdf8; color: #fff; }
+    button.primary:hover { background: var(--accent-hover); }
+    button.danger { background: var(--danger); border-color: #ef4444; color: #fecaca; }
+    button.tab-btn.active { background: var(--accent); border-color: #7dd3fc; color: #fff; }
+
+    .status {
+      font-size: 13px;
+      font-weight: 600;
+      color: #38bdf8;
+      min-height: 18px;
+    }
+
+    .status.error { color: #f87171; }
+    .status.ok { color: #4ade80; }
+
+    .hidden { display: none !important; }
+
+    #loginView {
+      max-width: 420px;
+      margin: 60px auto;
+    }
+
+    .footer {
+      padding: 14px 20px;
+      background: #1e293b;
+      border-top: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TELA DE LOGIN -->
+  <div class="container" id="loginView">
+    <div class="header">
+      <h2>🔒 Painel TV Retrôgle</h2>
+    </div>
+    <div class="body">
+      <div class="field">
+        <label for="passwordInput">Senha do Administrador</label>
+        <input id="passwordInput" type="password" placeholder="Digite a ADMIN_PASSWORD" onkeydown="if(event.key==='Enter') login()" />
+      </div>
+      <button class="primary" onclick="login()">Entrar no Painel</button>
+      <div class="status" id="loginStatus"></div>
+    </div>
+  </div>
+
+  <!-- PAINEL PRINCIPAL -->
+  <div class="container hidden" id="panelView">
+    <div class="header">
+      <h2>⚙️ Editor Ao Vivo — TV Retrôgle</h2>
+      <div class="row">
+        <button onclick="loadRemote()">↻ Recarregar</button>
+        <button class="primary" onclick="publishConfig()">🚀 Publicar no Banco de Dados</button>
+        <button class="danger" onclick="logout()">Sair</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-channels" onclick="switchTab(this)">Canais & Vídeos</button>
+      <button class="tab-btn" data-tab="tab-banners" onclick="switchTab(this)">Banners</button>
+      <button class="tab-btn" data-tab="tab-menu" onclick="switchTab(this)">Menu & Links</button>
+    </div>
+
+    <div class="body">
+      <!-- ABA CANAIS -->
+      <div class="tab-pane active" id="tab-channels">
+        <div id="channelsEditor" style="display:flex;flex-direction:column;gap:12px;"></div>
+        <button class="primary" onclick="addChannel()">+ Adicionar Canal</button>
+      </div>
+
+      <!-- ABA BANNERS -->
+      <div class="tab-pane" id="tab-banners">
+        <div class="card">
+          <strong>Lateral Esquerda</strong>
+          <div class="field">
+            <label>Modo de exibição</label>
+            <select id="leftMode" onchange="syncBannerDraftFromDom(); renderBannerInputs('left')">
+              <option value="single">1 Banner (até 300×600)</option>
+              <option value="double">2 Banners (300×250 empilhados)</option>
+            </select>
+          </div>
+          <div id="leftSlotsEditor"></div>
+        </div>
+
+        <div class="card">
+          <strong>Lateral Direita</strong>
+          <div class="field">
+            <label>Modo de exibição</label>
+            <select id="rightMode" onchange="syncBannerDraftFromDom(); renderBannerInputs('right')">
+              <option value="single">1 Banner (até 300×600)</option>
+              <option value="double">2 Banners (300×250 empilhados)</option>
+            </select>
+          </div>
+          <div id="rightSlotsEditor"></div>
+        </div>
+      </div>
+
+      <!-- ABA MENU -->
+      <div class="tab-pane" id="tab-menu">
+        <div class="card">
+          <div class="field">
+            <label>Link do botão "Buscador"</label>
+            <input type="text" id="cfgBuscador" placeholder="https://www.retrogle.online" />
+          </div>
+        </div>
+        <div class="card">
+          <strong>Links extras na barra superior</strong>
+          <div id="menuLinksEditor" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <button onclick="addMenuLink()">+ Adicionar Link</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div class="status" id="panelStatus">Pronto.</div>
+      <div class="row">
+        <button onclick="exportJson()">⬇ Exportar JSON</button>
+        <button class="primary" onclick="publishConfig()">🚀 Publicar Alterações</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'https://tv-retrogle-api.moneynanet-yt.workers.dev';
+    const PASS_KEY = 'tv_retrogle_admin_pass';
+
+    let config = {
+      buscadorUrl: 'https://www.retrogle.online',
+      menuLinks: [],
+      channels: [],
+      banners: {
+        leftMode: 'single',
+        left: [{ type: 'placeholder' }, { type: 'placeholder' }],
+        rightMode: 'single',
+        right: [{ type: 'placeholder' }, { type: 'placeholder' }]
+      }
+    };
+
+    function setStatus(id, msg, type = '') {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = 'status' + (type ? ' ' + type : '');
+    }
+
+    function getPassword() {
+      return sessionStorage.getItem(PASS_KEY) || '';
+    }
+
+    function login() {
+      const pass = document.getElementById('passwordInput').value.trim();
+      if (!pass) {
+        setStatus('loginStatus', 'Digite a senha.', 'error');
+        return;
+      }
+      sessionStorage.setItem(PASS_KEY, pass);
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('panelView').classList.remove('hidden');
+      loadRemote();
+    }
+
+    function logout() {
+      sessionStorage.removeItem(PASS_KEY);
+      document.getElementById('passwordInput').value = '';
+      document.getElementById('panelView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      setStatus('loginStatus', '');
+    }
+
+    function switchTab(btn) {
+      syncAllFromDom();
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    }
+
+    async function loadRemote() {
+      setStatus('panelStatus', 'Carregando configuração...');
+      try {
+        const res = await fetch(`${API_BASE}/api/config`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        config = normalizeConfig(data);
+        renderAll();
+        setStatus('panelStatus', 'Configuração carregada do Banco de Dados.', 'ok');
+      } catch (err) {
+        setStatus('panelStatus', `Erro ao carregar: ${err.message}`, 'error');
+      }
+    }
+
+    function normalizeConfig(data) {
+      const emptySlot = () => ({ type: 'placeholder', img: '', url: '', scriptUrl: '', html: '' });
+      return {
+        buscadorUrl: data.buscadorUrl || 'https://www.retrogle.online',
+        menuLinks: Array.isArray(data.menuLinks) ? data.menuLinks : [],
+        channels: Array.isArray(data.channels) ? data.channels : [],
+        banners: {
+          leftMode: data.banners?.leftMode || 'single',
+          left: [
+            { ...emptySlot(), ...(data.banners?.left?.[0] || {}) },
+            { ...emptySlot(), ...(data.banners?.left?.[1] || {}) }
+          ],
+          rightMode: data.banners?.rightMode || 'single',
+          right: [
+            { ...emptySlot(), ...(data.banners?.right?.[0] || {}) },
+            { ...emptySlot(), ...(data.banners?.right?.[1] || {}) }
+          ]
+        }
+      };
+    }
+
+    function renderAll() {
+      renderChannelsEditor();
+      document.getElementById('leftMode').value = config.banners.leftMode;
+      document.getElementById('rightMode').value = config.banners.rightMode;
+      renderBannerInputs('left');
+      renderBannerInputs('right');
+      document.getElementById('cfgBuscador').value = config.buscadorUrl;
+      renderMenuEditor();
+    }
+
+    function renderChannelsEditor() {
+      const wrap = document.getElementById('channelsEditor');
+      wrap.innerHTML = '';
+      config.channels.forEach((ch, idx) => {
+        const box = document.createElement('div');
+        box.className = 'card';
+        box.innerHTML = `
+          <div class="row">
+            <input type="text" data-ch-num="${idx}" value="${escapeAttr(ch.num || '')}" placeholder="CH 01" style="max-width:110px;" />
+            <input type="text" data-ch-name="${idx}" value="${escapeAttr(ch.name || '')}" placeholder="Nome do canal" />
+            <button class="danger" onclick="removeChannel(${idx})">Remover</button>
+          </div>
+          <div class="field">
+            <label>Descrição da programação</label>
+            <input type="text" data-ch-desc="${idx}" value="${escapeAttr(ch.desc || '')}" />
+          </div>
+          <div class="field">
+            <label>Vídeos do YouTube (1 ID ou URL por linha)</label>
+            <textarea data-ch-videos="${idx}">${(ch.videos || []).join('\n')}</textarea>
+          </div>
+        `;
+        wrap.appendChild(box);
+      });
+    }
+
+    function addChannel() {
+      syncChannelsDraftFromDom();
+      const n = String(config.channels.length + 1).padStart(2, '0');
+      config.channels.push({ num: `CH ${n}`, name: 'Novo Canal', desc: '', videos: [] });
+      renderChannelsEditor();
+    }
+
+    function removeChannel(idx) {
+      syncChannelsDraftFromDom();
+      config.channels.splice(idx, 1);
+      renderChannelsEditor();
+    }
+
+    function renderBannerInputs(side) {
+      const mode = document.getElementById(side + 'Mode').value;
+      config.banners[side + 'Mode'] = mode;
+      const wrap = document.getElementById(side + 'SlotsEditor');
+      wrap.innerHTML = '';
+      const count = mode === 'double' ? 2 : 1;
+
+      for (let i = 0; i < count; i++) {
+        const slot = config.banners[side][i];
+        const box = document.createElement('div');
+        box.className = 'card';
+        box.style.marginTop = '8px';
+        box.innerHTML = `
+          <div class="field">
+            <label>Slot ${i + 1} — Tipo</label>
+            <select data-banner-type="${side}-${i}" onchange="syncBannerDraftFromDom(); renderBannerInputs('${side}')">
+              <option value="placeholder" ${slot.type === 'placeholder' ? 'selected' : ''}>Vazio (Placeholder)</option>
+              <option value="image" ${slot.type === 'image' ? 'selected' : ''}>Imagem + Link</option>
+              <option value="script_url" ${slot.type === 'script_url' ? 'selected' : ''}>URL de Script Externo (.js)</option>
+              <option value="html" ${slot.type === 'html' ? 'selected' : ''}>HTML / Iframe / Script Inline</option>
+            </select>
+          </div>
+          ${slot.type === 'image' ? `
+            <div class="field"><label>URL da Imagem</label><input type="text" data-banner-img="${side}-${i}" value="${escapeAttr(slot.img)}" /></div>
+            <div class="field"><label>Link de destino</label><input type="text" data-banner-url="${side}-${i}" value="${escapeAttr(slot.url)}" /></div>
+          ` : ''}
+          ${slot.type === 'script_url' ? `
+            <div class="field"><label>URL do Script (.js)</label><input type="text" data-banner-script="${side}-${i}" value="${escapeAttr(slot.scriptUrl)}" placeholder="https://..." /></div>
+          ` : ''}
+          ${slot.type === 'html' ? `
+            <div class="field"><label>Código HTML / Script / Iframe</label><textarea data-banner-html="${side}-${i}">${slot.html || ''}</textarea></div>
+          ` : ''}
+        `;
+        wrap.appendChild(box);
+      }
+    }
+
+    function renderMenuEditor() {
+      const wrap = document.getElementById('menuLinksEditor');
+      wrap.innerHTML = '';
+      config.menuLinks.forEach((link, idx) => {
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.innerHTML = `
+          <input type="text" data-menu-label="${idx}" value="${escapeAttr(link.label || '')}" placeholder="Texto (ex: DOAÇÃO)" />
+          <input type="text" data-menu-url="${idx}" value="${escapeAttr(link.url || '')}" placeholder="https://..." />
+          <button class="danger" onclick="removeMenuLink(${idx})">✕</button>
+        `;
+        wrap.appendChild(row);
+      });
+    }
+
+    function addMenuLink() {
+      syncMenuDraftFromDom();
+      config.menuLinks.push({ label: 'NOVO LINK', url: 'https://www.retrogle.online' });
+      renderMenuEditor();
+    }
+
+    function removeMenuLink(idx) {
+      syncMenuDraftFromDom();
+      config.menuLinks.splice(idx, 1);
+      renderMenuEditor();
+    }
+
+    function syncChannelsDraftFromDom() {
+      config.channels.forEach((ch, idx) => {
+        const numEl = document.querySelector(`[data-ch-num="${idx}"]`);
+        const nameEl = document.querySelector(`[data-ch-name="${idx}"]`);
+        const descEl = document.querySelector(`[data-ch-desc="${idx}"]`);
+        const vidEl = document.querySelector(`[data-ch-videos="${idx}"]`);
+        if (numEl) ch.num = numEl.value.trim();
+        if (nameEl) ch.name = nameEl.value.trim();
+        if (descEl) ch.desc = descEl.value.trim();
+        if (vidEl) ch.videos = vidEl.value.split('\n').map(s => s.trim()).filter(Boolean);
+      });
+    }
+
+    function syncBannerDraftFromDom() {
+      ['left', 'right'].forEach(side => {
+        config.banners[side + 'Mode'] = document.getElementById(side + 'Mode').value;
+        for (let i = 0; i < 2; i++) {
+          const slot = config.banners[side][i];
+          const typeEl = document.querySelector(`[data-banner-type="${side}-${i}"]`);
+          const imgEl = document.querySelector(`[data-banner-img="${side}-${i}"]`);
+          const urlEl = document.querySelector(`[data-banner-url="${side}-${i}"]`);
+          const scrEl = document.querySelector(`[data-banner-script="${side}-${i}"]`);
+          const htmlEl = document.querySelector(`[data-banner-html="${side}-${i}"]`);
+          if (typeEl) slot.type = typeEl.value;
+          if (imgEl) slot.img = imgEl.value.trim();
+          if (urlEl) slot.url = urlEl.value.trim();
+          if (scrEl) slot.scriptUrl = scrEl.value.trim();
+          if (htmlEl) slot.html = htmlEl.value;
+        }
+      });
+    }
+
+    function syncMenuDraftFromDom() {
+      const bEl = document.getElementById('cfgBuscador');
+      if (bEl) config.buscadorUrl = bEl.value.trim();
+      config.menuLinks.forEach((link, idx) => {
+        const lEl = document.querySelector(`[data-menu-label="${idx}"]`);
+        const uEl = document.querySelector(`[data-menu-url="${idx}"]`);
+        if (lEl) link.label = lEl.value.trim();
+        if (uEl) link.url = uEl.value.trim();
+      });
+    }
+
+    function syncAllFromDom() {
+      syncChannelsDraftFromDom();
+      syncBannerDraftFromDom();
+      syncMenuDraftFromDom();
+    }
+
+    async function publishConfig() {
+      syncAllFromDom();
+      setStatus('panelStatus', 'Publicando no Banco de Dados...');
+      try {
+        const res = await fetch(`${API_BASE}/api/config`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${getPassword()}`
+          },
+          body: JSON.stringify(config)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          setStatus('panelStatus', 'Senha incorreta ou não autorizada.', 'error');
+          return;
+        }
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        setStatus('panelStatus', '✅ Publicado! A TV Retrôgle já está atualizada.', 'ok');
+      } catch (err) {
+        setStatus('panelStatus', `Erro ao publicar: ${err.message}`, 'error');
+      }
+    }
+
+    function exportJson() {
+      syncAllFromDom();
+      const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'tv-retrogle-config.json';
+      a.click();
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/&/g, '&').replace(/"/g, '"').replace(/</g, '<').replace(/>/g, '>');
+    }
+
+    if (getPassword()) {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('panelView').classList.remove('hidden');
+      loadRemote();
+    }
+  </script>
+</body>
+</html>
