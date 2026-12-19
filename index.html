@@ -3,413 +3,422 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TV Retrogle — Programação Nostálgica</title>
+  <title>TV Retrôgle — Programação Nostálgica</title>
   <style>
     :root {
-      --bg-dark: #0f172a;
-      --panel-bg: rgba(255, 255, 255, 0.08);
-      --border-soft: rgba(255, 255, 255, 0.16);
+      --topbar-h: 48px;
       --accent: #38bdf8;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #090d14;
+      color: #f8fafc;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: radial-gradient(circle at top, #1e3a5f 0%, #0b1120 60%, #050811 100%);
-      color: #f1f5f9;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
     }
 
-    /* Topo */
-    .tv-header {
+    /* Barra superior compacta */
+    .topbar {
+      height: var(--topbar-h);
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 12px 20px;
-      background: rgba(15, 23, 42, 0.85);
-      border-bottom: 1px solid var(--border-soft);
-      backdrop-filter: blur(8px);
+      justify-content: space-between;
+      padding: 0 14px;
+      background: linear-gradient(180deg, #1b2432 0%, #0e141d 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      gap: 10px;
     }
 
-    .tv-brand {
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      font-size: 15px;
+      white-space: nowrap;
     }
 
-    .tv-brand span { color: var(--accent); }
+    .brand img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      border-radius: 50%;
+    }
 
-    .back-link {
-      color: #cbd5e1;
-      text-decoration: none;
-      font-size: 13px;
-      padding: 6px 12px;
-      border: 1px solid var(--border-soft);
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 6px;
-      transition: 0.2s;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
     }
 
-    .back-link:hover {
-      background: rgba(56, 189, 248, 0.15);
-      border-color: var(--accent);
+    .hud-btn.active {
+      background: #0284c7;
+      border-color: #7dd3fc;
       color: #fff;
     }
 
-    /* Banner Horizontal Topo */
-    .ad-banner-top {
-      max-width: 728px;
-      width: 95%;
-      height: 90px;
-      margin: 14px auto 6px;
+    /* Palco único sem rolagem */
+    .viewport-stage {
+      width: 100%;
+      height: calc(100dvh - var(--topbar-h));
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px dashed rgba(255, 255, 255, 0.25);
+      padding: 8px;
+    }
+
+    /* Cena base (mesma proporção do rascunho) */
+    .room-scene {
+      position: relative;
+      width: min(100%, calc((100dvh - var(--topbar-h) - 16px) * 2.15));
+      aspect-ratio: 2.15 / 1;
+      background: url('tv-philips.png') center / contain no-repeat;
       border-radius: 8px;
-      color: #94a3b8;
-      font-size: 12px;
+      overflow: hidden;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
     }
 
-    /* Grade Principal: Lateral + TV + Lateral */
-    .tv-layout {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 160px minmax(300px, 860px) 160px;
-      gap: 18px;
-      justify-content: center;
-      align-items: start;
-      padding: 14px 16px 24px;
-    }
-
-    .ad-side {
-      width: 160px;
-      height: 600px;
+    /* Slots de anúncio periféricos (ajuste % conforme o PNG final da sala) */
+    .ad-slot {
+      position: absolute;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 10px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px dashed rgba(255, 255, 255, 0.25);
-      border-radius: 8px;
-      color: #94a3b8;
-      font-size: 12px;
+      font-size: clamp(9px, 1vw, 13px);
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+      overflow: hidden;
+      z-index: 2;
     }
 
-    /* Moldura da TV Philips */
-    .tv-stage {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
+    .ad-dvd {
+      top: 23.5%;
+      left: 38.2%;
+      width: 18.8%;
+      height: 7.2%;
+      border-radius: 3px;
     }
 
-    .tv-frame {
-      position: relative;
-      width: 100%;
-      max-width: 820px;
-      aspect-ratio: 16 / 9; /* ajuste se a imagem final tiver outra proporção */
-      background: url('tv-philips.png') center center / contain no-repeat;
-      user-select: none;
+    .ad-frame {
+      top: 34.5%;
+      left: 5.3%;
+      width: 11.4%;
+      height: 15.2%;
     }
 
-    /* Janela do tubo — calibrada para a sua imagem */
+    .ad-tank {
+      top: 56.5%;
+      right: 12.6%;
+      width: 7.6%;
+      height: 12.2%;
+    }
+
+    /* Tela da TV dentro da moldura Philips */
     .tv-screen {
       position: absolute;
-      top: 13.5%;
-      left: 20.5%;
-      width: 59%;
-      height: 64.5%;
-      background: #000;
+      top: 35.8%;
+      left: 32.8%;
+      width: 34.4%;
+      height: 41.2%;
+      background: #05070b;
       overflow: hidden;
-      border-radius: 4px;
-      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.9);
+      border-radius: 3px;
+      z-index: 3;
     }
 
-    .tv-screen iframe,
     #ytPlayer {
       width: 100%;
       height: 100%;
       border: 0;
+      display: none;
+    }
+
+    .room-scene.tv-on #ytPlayer {
       display: block;
     }
 
-    /* Camada do Filtro CRT */
-    .crt-overlay {
+    /* Estado desligado */
+    .power-off-screen {
       position: absolute;
       inset: 0;
-      pointer-events: none;
       z-index: 4;
-      background:
-        repeating-linear-gradient(
-          to bottom,
-          rgba(0, 0, 0, 0.16) 0px,
-          rgba(0, 0, 0, 0.16) 1px,
-          transparent 1px,
-          transparent 3px
-        ),
-        radial-gradient(
-          ellipse at center,
-          transparent 58%,
-          rgba(0, 0, 0, 0.45) 100%
-        );
-      box-shadow: inset 0 0 36px rgba(180, 225, 255, 0.08);
-      transition: opacity 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: radial-gradient(circle at center, #182230 0%, #05070b 85%);
+      color: #64748b;
+      font-family: 'Courier New', monospace;
+      font-size: clamp(10px, 1.1vw, 14px);
     }
 
-    .crt-off .crt-overlay {
-      opacity: 0;
+    .room-scene.tv-on .power-off-screen {
+      display: none;
     }
 
-    /* Efeito de chuvisco na troca de canal */
-    .static-noise {
+    /* Filtro CRT */
+    .crt-overlay {
       position: absolute;
       inset: 0;
       z-index: 5;
       pointer-events: none;
       opacity: 0;
       background:
-        repeating-radial-gradient(#000 0 0.0001%, #fff 0 0.0002%) 50% 0 / 2500px 2500px,
-        repeating-conic-gradient(#000 0 0.0001%, #fff 0 0.0002%) 60% 60% / 2500px 2500px;
-      background-blend-mode: difference;
-      transition: opacity 0.12s ease;
+        repeating-linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0.2) 0px,
+          rgba(0, 0, 0, 0.2) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.5) 100%);
+      transition: opacity 0.2s ease;
     }
 
-    .static-noise.active {
-      opacity: 0.9;
+    .room-scene.tv-on:not(.crt-off) .crt-overlay {
+      opacity: 1;
     }
 
-    /* OSD verde no canto da tela */
-    .channel-osd {
+    /* Chuvisco na troca de canal */
+    .static-noise {
       position: absolute;
-      top: 10px;
-      right: 14px;
+      inset: 0;
       z-index: 6;
       pointer-events: none;
-      font-family: 'Courier New', monospace;
-      font-size: 16px;
-      font-weight: 700;
-      color: #4ade80;
-      text-shadow: 0 0 6px rgba(74, 222, 128, 0.85);
       opacity: 0;
-      transition: opacity 0.25s ease;
+      background:
+        repeating-radial-gradient(#000 0 0.0001%, #fff 0 0.0002%) 50% 0 / 2200px 2200px,
+        repeating-conic-gradient(#000 0 0.0001%, #fff 0 0.0002%) 60% 60% / 2200px 2200px;
+      background-blend-mode: difference;
+    }
+
+    .static-noise.active { opacity: 0.92; }
+
+    /* OSD verde */
+    .channel-osd {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      z-index: 7;
+      pointer-events: none;
+      font-family: 'Courier New', monospace;
+      font-weight: 800;
+      font-size: clamp(12px, 1.4vw, 18px);
+      color: #4ade80;
+      text-shadow: 0 0 8px rgba(74, 222, 128, 0.9);
+      opacity: 0;
+      transition: opacity 0.2s ease;
     }
 
     .channel-osd.show { opacity: 1; }
 
-    /* Controles abaixo da TV */
-    .tv-controls {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      max-width: 820px;
-      padding: 12px;
-      background: var(--panel-bg);
-      border: 1px solid var(--border-soft);
-      border-radius: 10px;
-    }
-
-    .tv-btn {
-      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 6px;
-      padding: 8px 14px;
-      font-size: 13px;
-      font-weight: 600;
+    /* Controles físicos invisíveis/calibrados sobre a TV e o controle */
+    .hotspot {
+      position: absolute;
+      z-index: 8;
+      background: transparent;
+      border: 0;
       cursor: pointer;
-      transition: 0.2s;
     }
 
-    .tv-btn:hover {
-      border-color: var(--accent);
-      background: #1e3a5f;
+    .hotspot:hover {
+      outline: 2px solid rgba(56, 189, 248, 0.75);
+      border-radius: 4px;
     }
 
-    .tv-btn.active {
-      background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
-      border-color: #7dd3fc;
+    /* Barra inferior da TV (CH+, CH-, ON/OFF) */
+    .tv-ch-prev  { top: 79.5%; left: 34.4%; width: 3.4%; height: 4.5%; }
+    .tv-ch-next  { top: 79.5%; left: 38.1%; width: 3.4%; height: 4.5%; }
+    .tv-power    { top: 79.5%; left: 61.8%; width: 4.2%; height: 4.5%; }
+
+    /* Botão ON na ponta do controle remoto no canto inferior direito */
+    .remote-power {
+      bottom: 15.5%;
+      right: 9.8%;
+      width: 4.4%;
+      height: 7.5%;
+      border-radius: 999px;
     }
 
-    .channel-info {
-      width: 100%;
-      text-align: center;
-      font-size: 13px;
-      color: #cbd5e1;
-      margin-top: 2px;
+    .power-led {
+      position: absolute;
+      top: 81.2%;
+      left: 50.8%;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #475569;
+      z-index: 8;
+      pointer-events: none;
     }
 
-    /* Rodapé / Ad Mobile */
-    .ad-banner-bottom {
-      max-width: 728px;
-      width: 95%;
-      height: 90px;
-      margin: 6px auto 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px dashed rgba(255, 255, 255, 0.25);
-      border-radius: 8px;
-      color: #94a3b8;
-      font-size: 12px;
-    }
-
-    @media (max-width: 1080px) {
-      .tv-layout {
-        grid-template-columns: 1fr;
-      }
-      .ad-side {
-        display: none;
-      }
+    .room-scene.tv-on .power-led {
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
     }
   </style>
 </head>
 <body>
 
-  <header class="tv-header">
-    <div class="tv-brand">TV <span>Retrogle</span></div>
-    <a href="https://www.retrogle.online" class="back-link">← Voltar ao Buscador</a>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/assets/logo-retrogle.webp" alt="Logo Retrôgle" />
+      <span>TV RETRÔGLE</span>
+    </div>
+
+    <div class="top-actions">
+      <button class="hud-btn" id="btnPowerTop" onclick="togglePower()">LIGAR TV</button>
+      <button class="hud-btn active" id="btnCrtTop" onclick="toggleCRT()">CRT: ON</button>
+      <button class="hud-btn" onclick="changeChannel(-1)">CH-</button>
+      <button class="hud-btn" onclick="changeChannel(1)">CH+</button>
+      <a class="hud-btn" href="https://www.retrogle.online">Buscador</a>
+    </div>
   </header>
 
-  <!-- Espaço para Banner Topo (728x90) -->
-  <div class="ad-banner-top">
-    Espaço para Banner 728×90
-  </div>
+  <main class="viewport-stage">
+    <div class="room-scene crt-off" id="roomScene">
 
-  <main class="tv-layout">
-    <!-- Espaço Lateral Esquerdo (160x600) -->
-    <aside class="ad-side">
-      Espaço Banner<br>160×600
-    </aside>
+      <!-- Espaços de anúncios periféricos (cole scripts/banners aqui) -->
+      <div class="ad-slot ad-dvd" id="adDvd">AD BANNER</div>
+      <div class="ad-slot ad-frame" id="adFrame">AD BANNER</div>
+      <div class="ad-slot ad-tank" id="adTank">AD BANNER</div>
 
-    <section class="tv-stage">
-      <!-- Moldura da TV + Player -->
-      <div class="tv-frame" id="tvFrame">
-        <div class="tv-screen">
-          <div id="ytPlayer"></div>
-          <div class="crt-overlay"></div>
-          <div class="static-noise" id="staticNoise"></div>
-          <div class="channel-osd" id="channelOsd">CH 01</div>
+      <!-- Tela do Tubo -->
+      <div class="tv-screen">
+        <div id="ytPlayer"></div>
+        <div class="power-off-screen">
+          <span>TV DESLIGADA</span>
+          <small>Clique no ON da TV ou do controle</small>
         </div>
+        <div class="crt-overlay"></div>
+        <div class="static-noise" id="staticNoise"></div>
+        <div class="channel-osd" id="channelOsd">CH 01</div>
       </div>
 
-      <!-- Controle Remoto -->
-      <div class="tv-controls">
-        <button class="tv-btn" onclick="changeChannel(-1)">◄ CH-</button>
-        <button class="tv-btn" onclick="changeChannel(1)">CH+ ►</button>
-        <button class="tv-btn" onclick="nextVideo()">Próximo Vídeo ⏭</button>
-        <button class="tv-btn active" id="crtToggle" onclick="toggleCRT()">Filtro CRT: ON</button>
-        <div class="channel-info" id="channelInfo">Sintonizando Canal 01 — Propagandas Clássicas BR</div>
-      </div>
-    </section>
+      <span class="power-led" aria-hidden="true"></span>
 
-    <!-- Espaço Lateral Direito (160x600) -->
-    <aside class="ad-side">
-      Espaço Banner<br>160×600
-    </aside>
+      <!-- Hotspots na moldura da TV e no controle remoto -->
+      <button class="hotspot tv-ch-prev" title="Canal anterior" onclick="changeChannel(-1)"></button>
+      <button class="hotspot tv-ch-next" title="Próximo canal" onclick="changeChannel(1)"></button>
+      <button class="hotspot tv-power" title="Ligar / Desligar TV" onclick="togglePower()"></button>
+      <button class="hotspot remote-power" title="ON do Controle Remoto" onclick="togglePower()"></button>
+    </div>
   </main>
-
-  <!-- Espaço para Banner Rodapé (728x90) -->
-  <div class="ad-banner-bottom">
-    Espaço para Banner 728×90
-  </div>
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
-    // Troque pelos IDs reais dos vídeos do YouTube de cada canal
     const channels = [
-      {
-        num: "CH 01",
-        name: "Propagandas Clássicas BR",
-        videos: ["dQw4w9WgXcQ", "M7lc1UVf-VE"]
-      },
-      {
-        num: "CH 02",
-        name: "Vinhetas & Aberturas Retrô",
-        videos: ["M7lc1UVf-VE", "dQw4w9WgXcQ"]
-      },
-      {
-        num: "CH 03",
-        name: "Clipes Anos 2000",
-        videos: ["dQw4w9WgXcQ", "M7lc1UVf-VE"]
-      }
+      { num: "CH 01", name: "Propagandas BR", videos: ["dQw4w9WgXcQ", "M7lc1UVf-VE"] },
+      { num: "CH 02", name: "Vinhetas & Desenhos", videos: ["M7lc1UVf-VE", "dQw4w9WgXcQ"] },
+      { num: "CH 03", name: "Clipes Anos 2000", videos: ["dQw4w9WgXcQ", "M7lc1UVf-VE"] }
     ];
 
     let currentChannel = 0;
     let currentVideoIndex = 0;
-    let player;
-    let osdTimer;
+    let isPoweredOn = false;
+    let apiReady = false;
+    let player = null;
+    let osdTimer = null;
 
     function onYouTubeIframeAPIReady() {
-      player = new YT.Player('ytPlayer', {
-        videoId: channels[currentChannel].videos[currentVideoIndex],
-        playerVars: {
-          autoplay: 0,
-          rel: 0,
-          modestbranding: 1
-        },
-        events: {
-          onStateChange: function(e) {
-            if (e.data === YT.PlayerState.ENDED) {
-              nextVideo();
-            }
-          },
-          onError: function() {
-            // Se o vídeo bloquear embed (erro 101/150), pula pro próximo
-            nextVideo();
-          }
-        }
-      });
-      showOSD();
+      apiReady = true;
     }
 
-    function playCurrentWithStatic() {
+    function createOrLoadPlayer() {
+      const vid = channels[currentChannel].videos[currentVideoIndex];
+      if (!apiReady) return;
+
+      if (!player) {
+        player = new YT.Player('ytPlayer', {
+          videoId: vid,
+          playerVars: { autoplay: 1, rel: 0, modestbranding: 1 },
+          events: {
+            onReady: function(e) { e.target.playVideo(); },
+            onStateChange: function(e) {
+              if (e.data === YT.PlayerState.ENDED) nextVideo();
+            },
+            onError: function() { nextVideo(); }
+          }
+        });
+      } else {
+        player.loadVideoById(vid);
+      }
+    }
+
+    function togglePower() {
+      isPoweredOn = !isPoweredOn;
+      const scene = document.getElementById('roomScene');
+      const topBtn = document.getElementById('btnPowerTop');
+
+      scene.classList.toggle('tv-on', isPoweredOn);
+      topBtn.textContent = isPoweredOn ? 'DESLIGAR' : 'LIGAR TV';
+      topBtn.classList.toggle('active', isPoweredOn);
+
+      if (isPoweredOn) {
+        triggerStatic(450);
+        showOSD(`${channels[currentChannel].num} • ${channels[currentChannel].name}`);
+        createOrLoadPlayer();
+      } else if (player && player.stopVideo) {
+        player.stopVideo();
+      }
+    }
+
+    function triggerStatic(duration = 320) {
       const noise = document.getElementById('staticNoise');
       noise.classList.add('active');
-      showOSD();
-
-      setTimeout(() => {
-        if (player && player.loadVideoById) {
-          player.loadVideoById(channels[currentChannel].videos[currentVideoIndex]);
-        }
-        setTimeout(() => noise.classList.remove('active'), 250);
-      }, 280);
+      setTimeout(() => noise.classList.remove('active'), duration);
     }
 
     function changeChannel(dir) {
       currentChannel = (currentChannel + dir + channels.length) % channels.length;
       currentVideoIndex = 0;
-      playCurrentWithStatic();
+      if (!isPoweredOn) togglePower();
+      triggerStatic(360);
+      showOSD(`${channels[currentChannel].num} • ${channels[currentChannel].name}`);
+      createOrLoadPlayer();
     }
 
     function nextVideo() {
       const vids = channels[currentChannel].videos;
       currentVideoIndex = (currentVideoIndex + 1) % vids.length;
-      playCurrentWithStatic();
+      if (!isPoweredOn) return;
+      triggerStatic(300);
+      createOrLoadPlayer();
     }
 
     function toggleCRT() {
-      const frame = document.getElementById('tvFrame');
-      const btn = document.getElementById('crtToggle');
-      frame.classList.toggle('crt-off');
-      const isOn = !frame.classList.contains('crt-off');
+      const scene = document.getElementById('roomScene');
+      const btn = document.getElementById('btnCrtTop');
+      const isOff = scene.classList.toggle('crt-off');
+      const isOn = !isOff;
       btn.classList.toggle('active', isOn);
-      btn.textContent = isOn ? 'Filtro CRT: ON' : 'Filtro CRT: OFF';
+      btn.textContent = isOn ? 'CRT: ON' : 'CRT: OFF';
     }
 
-    function showOSD() {
+    function showOSD(text) {
       const osd = document.getElementById('channelOsd');
-      const info = document.getElementById('channelInfo');
-      const ch = channels[currentChannel];
-      osd.textContent = ch.num;
-      info.textContent = `${ch.num} — ${ch.name}`;
+      osd.textContent = text;
       osd.classList.add('show');
       clearTimeout(osdTimer);
       osdTimer = setTimeout(() => osd.classList.remove('show'), 2500);
