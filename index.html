@@ -234,7 +234,7 @@
     .static-noise {
       position: absolute;
       inset: 0;
-      z-index: 6;
+      z-index: 8;
       pointer-events: none;
       opacity: 0;
       background:
@@ -244,6 +244,43 @@
     }
 
     .static-noise.active { opacity: 0.92; }
+
+    /* Selo de patrocinadores estilo transmissão (canto inferior esquerdo) */
+    .sponsor-bug {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: rgba(2, 6, 23, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(4px);
+      text-decoration: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .sponsor-bug.hidden { display: none; }
+    .tv-bezel.tv-on .sponsor-bug.active { opacity: 0.94; }
+    .sponsor-bug img {
+      max-height: 32px;
+      max-width: 126px;
+      object-fit: contain;
+      display: block;
+    }
+    .sponsor-tag {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      line-height: 1;
+    }
 
     .channel-osd {
       position: absolute;
@@ -361,10 +398,7 @@
       transition: 0.15s ease;
     }
 
-    .channel-card:hover {
-      border-color: var(--accent);
-      background: #1e2d46;
-    }
+    .channel-card:hover { border-color: var(--accent); background: #1e2d46; }
 
     .channel-card.active {
       border-color: #38bdf8;
@@ -372,12 +406,7 @@
       box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
     }
 
-    .channel-card-num {
-      font-size: 10px;
-      font-weight: 800;
-      color: #7dd3fc;
-      letter-spacing: 0.5px;
-    }
+    .channel-card-num { font-size: 10px; font-weight: 800; color: #7dd3fc; letter-spacing: 0.5px; }
 
     .channel-card-name {
       font-size: 12px;
@@ -388,7 +417,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Tooltip customizado para descrição ao passar o mouse */
     .hover-tooltip {
       position: fixed;
       z-index: 900;
@@ -449,8 +477,12 @@
             <button class="power-off-btn" onclick="togglePower()">LIGAR TV</button>
           </div>
           <div class="crt-overlay"></div>
-          <div class="static-noise" id="staticNoise"></div>
+          <a class="sponsor-bug hidden" id="sponsorBug" target="_blank" rel="noopener noreferrer">
+            <span class="sponsor-tag">APOIO</span>
+            <img id="sponsorLogo" src="" alt="Patrocinador" />
+          </a>
           <div class="channel-osd" id="channelOsd">CH 01</div>
+          <div class="static-noise" id="staticNoise"></div>
         </div>
         <div class="tv-chin">
           <span class="led"></span>
@@ -464,9 +496,9 @@
             Clique em "LIGAR TV" ou escolha um canal abaixo
           </div>
           <div class="mode-pills">
-            <button class="mode-btn active" id="modeChannel" onclick="setPlayMode('channel')">Canal</button>
+            <button class="mode-btn" id="modeChannel" onclick="setPlayMode('channel')">Canal</button>
             <button class="mode-btn" id="modeShuffle" onclick="setPlayMode('shuffle')">Aleatório</button>
-            <button class="mode-btn" id="modeSchedule" onclick="setPlayMode('schedule')">Grade TV (c/ Comerciais)</button>
+            <button class="mode-btn active" id="modeSchedule" onclick="setPlayMode('schedule')">Grade TV (c/ Comerciais)</button>
           </div>
         </div>
         <div class="channels-strip" id="channelsStrip"></div>
@@ -490,17 +522,18 @@
       channels: [
         {
           num: 'CH 01',
-          name: 'Humor Retrô',
-          desc: 'Programas clássicos de comédia da TV',
+          name: 'Propagandas Clássicas BR',
+          desc: 'Comerciais marcantes da TV brasileira',
           videos: ['dQw4w9WgXcQ', 'M7lc1UVf-VE']
         },
         {
           num: 'CH 02',
-          name: 'Comerciais',
-          desc: 'Intervalos e propagandas que marcaram época',
-          videos: ['M7lc1UVf-VE']
+          name: 'Humor Retrô',
+          desc: 'Programas clássicos de comédia da TV',
+          videos: ['dQw4w9WgXcQ']
         }
       ],
+      sponsors: [],
       banners: {
         leftMode: 'double',
         left: [
@@ -518,7 +551,7 @@
     let config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
     let currentChannel = 0;
     let currentVideoIndex = 0;
-    let playMode = 'channel'; // 'channel' | 'shuffle' | 'schedule'
+    let playMode = 'schedule'; // 'channel' | 'shuffle' | 'schedule'
     let schedulePlayingAd = false;
     let scheduleContentCursor = 0;
     let scheduleAdCursor = 0;
@@ -527,6 +560,8 @@
     let player = null;
     let volumeLevel = 70;
     let osdTimer = null;
+    let sponsorTimeout = null;
+    let sponsorIndex = 0;
 
     function normalizeExternalUrl(rawUrl) {
       const value = String(rawUrl || '').trim();
@@ -608,6 +643,46 @@
         }
         container.appendChild(el);
       });
+    }
+
+    function startSponsorRotation() {
+      clearTimeout(sponsorTimeout);
+      const list = (Array.isArray(config.sponsors) ? config.sponsors : []).filter(s => s && String(s.logo || '').trim());
+      const bug = document.getElementById('sponsorBug');
+      const img = document.getElementById('sponsorLogo');
+
+      if (!list.length) {
+        bug.classList.add('hidden');
+        bug.classList.remove('active');
+        return;
+      }
+
+      bug.classList.remove('hidden');
+      sponsorIndex = sponsorIndex % list.length;
+
+      const step = () => {
+        const item = list[sponsorIndex % list.length];
+        const seconds = Math.max(5, Number(item.seconds) || 15);
+
+        bug.classList.remove('active');
+        setTimeout(() => {
+          img.src = item.logo.trim();
+          img.alt = item.name || 'Patrocinador';
+          if (item.url && String(item.url).trim()) {
+            bug.href = normalizeExternalUrl(item.url);
+            bug.style.pointerEvents = 'auto';
+          } else {
+            bug.removeAttribute('href');
+            bug.style.pointerEvents = 'none';
+          }
+          bug.classList.add('active');
+        }, 240);
+
+        sponsorIndex = (sponsorIndex + 1) % list.length;
+        sponsorTimeout = setTimeout(step, seconds * 1000);
+      };
+
+      step();
     }
 
     function renderChannelsStrip() {
@@ -698,6 +773,8 @@
 
       renderSideBanners('left');
       renderSideBanners('right');
+      startSponsorRotation();
+
       if (!Array.isArray(config.channels) || !config.channels.length) {
         config.channels = DEFAULT_CONFIG.channels;
       }
@@ -712,7 +789,7 @@
         if (res.ok) {
           const remote = await res.json();
           if (remote && Array.isArray(remote.channels) && remote.banners) {
-            config = remote;
+            config = { ...DEFAULT_CONFIG, ...remote };
           }
         }
       } catch (e) {}
