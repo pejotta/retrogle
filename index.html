@@ -60,7 +60,9 @@
       align-items: center;
       gap: 6px;
       overflow-x: auto;
+      scrollbar-width: none;
     }
+    .top-controls::-webkit-scrollbar, .top-right::-webkit-scrollbar { display: none; }
 
     .hud-btn {
       background: rgba(255, 255, 255, 0.08);
@@ -76,10 +78,7 @@
       transition: 0.15s ease;
     }
 
-    .hud-btn:hover {
-      border-color: var(--accent);
-      color: #fff;
-    }
+    .hud-btn:hover { border-color: var(--accent); color: #fff; }
 
     .hud-btn.active {
       background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
@@ -87,25 +86,24 @@
       color: #fff;
     }
 
-    /* Grade principal: 300px | TV central | 300px */
+    /* Grade principal: TV alinhada ao topo dos banners */
     .main-stage {
       height: calc(100dvh - var(--topbar-h));
       display: grid;
       grid-template-columns: 300px minmax(320px, 1fr) 300px;
       gap: 16px;
-      align-items: center;
+      align-items: start;
       justify-items: center;
-      padding: 14px 16px;
+      padding: 12px 16px 10px;
     }
 
-    /* Laterais de anúncios */
     .ad-sidebar {
       width: 300px;
       height: 100%;
       max-height: 600px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
       align-items: center;
       gap: 12px;
       overflow: hidden;
@@ -128,14 +126,8 @@
       font-weight: 600;
     }
 
-    .ad-slot.slot-full {
-      height: 100%;
-      max-height: 600px;
-    }
-
-    .ad-slot.slot-half {
-      height: 250px;
-    }
+    .ad-slot.slot-full { height: 100%; max-height: 600px; }
+    .ad-slot.slot-half { height: 250px; }
 
     .ad-slot img {
       max-width: 100%;
@@ -162,20 +154,20 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 10px;
+      justify-content: flex-start;
+      gap: 8px;
       min-width: 0;
     }
 
     .tv-bezel {
       position: relative;
-      width: min(100%, 780px);
-      aspect-ratio: 16 / 10;
+      width: min(100%, 790px);
+      aspect-ratio: 16 / 9.6;
       background: linear-gradient(145deg, #d1d5db 0%, #9ca3af 55%, #b3b9c2 100%);
       border-radius: 10px;
-      padding: 20px 26px 32px;
+      padding: 14px 18px 26px;
       box-shadow:
-        0 18px 45px rgba(0, 0, 0, 0.75),
+        0 14px 36px rgba(0, 0, 0, 0.75),
         inset 0 2px 3px rgba(255, 255, 255, 0.8),
         inset 0 -3px 6px rgba(0, 0, 0, 0.35);
       display: flex;
@@ -187,19 +179,13 @@
       flex: 1;
       width: 100%;
       background: #05080f;
-      border: 4px solid #1f2937;
+      border: 3px solid #1f2937;
       border-radius: 4px;
       overflow: hidden;
       box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.9);
     }
 
-    #ytPlayer {
-      width: 100%;
-      height: 100%;
-      border: 0;
-      display: none;
-    }
-
+    #ytPlayer { width: 100%; height: 100%; border: 0; display: none; }
     .tv-bezel.tv-on #ytPlayer { display: block; }
 
     .power-off-screen {
@@ -238,13 +224,7 @@
       pointer-events: none;
       opacity: 0;
       background:
-        repeating-linear-gradient(
-          to bottom,
-          rgba(0, 0, 0, 0.22) 0px,
-          rgba(0, 0, 0, 0.22) 1px,
-          transparent 1px,
-          transparent 3px
-        ),
+        repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.22) 0px, rgba(0, 0, 0, 0.22) 1px, transparent 1px, transparent 3px),
         radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, 0.5) 100%);
       transition: opacity 0.2s ease;
     }
@@ -284,42 +264,149 @@
 
     .tv-chin {
       position: absolute;
-      bottom: 7px;
+      bottom: 6px;
       left: 0;
       right: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      font-size: 11px;
+      gap: 8px;
+      font-size: 10px;
       font-weight: 800;
       letter-spacing: 2px;
       color: #374151;
     }
 
-    .led {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #4b5563;
+    .led { width: 7px; height: 7px; border-radius: 50%; background: #4b5563; }
+    .tv-bezel.tv-on .led { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+
+    /* Dock inferior: modos + cards dos canais com drag-to-scroll */
+    .channels-dock {
+      width: min(100%, 790px);
+      background: #101826;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
     }
 
-    .tv-bezel.tv-on .led {
-      background: #22c55e;
-      box-shadow: 0 0 8px #22c55e;
+    .dock-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .program-info {
-      width: min(100%, 780px);
-      background: #d8d8d0;
-      color: #0f172a;
-      border-radius: 4px;
-      padding: 10px 16px;
-      text-align: center;
-      font-size: 15px;
+    .now-playing {
+      font-size: 12px;
+      color: #cbd5e1;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 410px;
+    }
+
+    .mode-pills {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .mode-btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
       font-weight: 700;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      white-space: nowrap;
     }
+
+    .mode-btn.active {
+      background: #0284c7;
+      border-color: #7dd3fc;
+      color: #fff;
+    }
+
+    .channels-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      cursor: grab;
+      user-select: none;
+      padding-bottom: 2px;
+    }
+    .channels-strip::-webkit-scrollbar { display: none; }
+    .channels-strip.dragging { cursor: grabbing; }
+
+    .channel-card {
+      position: relative;
+      flex: 0 0 auto;
+      min-width: 150px;
+      max-width: 210px;
+      background: #172235;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 7px;
+      padding: 6px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .channel-card:hover {
+      border-color: var(--accent);
+      background: #1e2d46;
+    }
+
+    .channel-card.active {
+      border-color: #38bdf8;
+      background: linear-gradient(180deg, #0c4a6e 0%, #132942 100%);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    .channel-card-num {
+      font-size: 10px;
+      font-weight: 800;
+      color: #7dd3fc;
+      letter-spacing: 0.5px;
+    }
+
+    .channel-card-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Tooltip customizado para descrição ao passar o mouse */
+    .hover-tooltip {
+      position: fixed;
+      z-index: 900;
+      max-width: 280px;
+      background: #020617;
+      color: #e2e8f0;
+      border: 1px solid #38bdf8;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 12px;
+      line-height: 1.35;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65);
+    }
+    .hover-tooltip.show { opacity: 1; transform: translateY(0); }
 
     @media (max-width: 1180px) {
       .main-stage { grid-template-columns: 1fr; }
@@ -371,13 +458,25 @@
         </div>
       </div>
 
-      <div class="program-info" id="programInfo">
-        Informações sobre a programação — Clique em "LIGAR TV" para sintonizar
+      <div class="channels-dock">
+        <div class="dock-header">
+          <div class="now-playing" id="programInfo">
+            Clique em "LIGAR TV" ou escolha um canal abaixo
+          </div>
+          <div class="mode-pills">
+            <button class="mode-btn active" id="modeChannel" onclick="setPlayMode('channel')">Canal</button>
+            <button class="mode-btn" id="modeShuffle" onclick="setPlayMode('shuffle')">Aleatório</button>
+            <button class="mode-btn" id="modeSchedule" onclick="setPlayMode('schedule')">Grade TV (c/ Comerciais)</button>
+          </div>
+        </div>
+        <div class="channels-strip" id="channelsStrip"></div>
       </div>
     </section>
 
     <aside class="ad-sidebar" id="adRight"></aside>
   </main>
+
+  <div class="hover-tooltip" id="hoverTooltip"></div>
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
@@ -391,30 +490,24 @@
       channels: [
         {
           num: 'CH 01',
-          name: 'Propagandas Clássicas BR',
-          desc: 'Comerciais marcantes da TV brasileira',
+          name: 'Humor Retrô',
+          desc: 'Programas clássicos de comédia da TV',
           videos: ['dQw4w9WgXcQ', 'M7lc1UVf-VE']
         },
         {
           num: 'CH 02',
-          name: 'Vinhetas & Aberturas Retrô',
-          desc: 'Aberturas de desenhos e programas antigos',
-          videos: ['M7lc1UVf-VE', 'dQw4w9WgXcQ']
-        },
-        {
-          num: 'CH 03',
-          name: 'Clipes Anos 2000',
-          desc: 'Sucessos nostálgicos em sequência',
-          videos: ['dQw4w9WgXcQ', 'M7lc1UVf-VE']
+          name: 'Comerciais',
+          desc: 'Intervalos e propagandas que marcaram época',
+          videos: ['M7lc1UVf-VE']
         }
       ],
       banners: {
-        leftMode: 'single',
+        leftMode: 'double',
         left: [
           { type: 'placeholder', img: '', url: '', scriptUrl: '', html: '' },
           { type: 'placeholder', img: '', url: '', scriptUrl: '', html: '' }
         ],
-        rightMode: 'single',
+        rightMode: 'double',
         right: [
           { type: 'placeholder', img: '', url: '', scriptUrl: '', html: '' },
           { type: 'placeholder', img: '', url: '', scriptUrl: '', html: '' }
@@ -425,16 +518,32 @@
     let config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
     let currentChannel = 0;
     let currentVideoIndex = 0;
+    let playMode = 'channel'; // 'channel' | 'shuffle' | 'schedule'
+    let schedulePlayingAd = false;
+    let scheduleContentCursor = 0;
+    let scheduleAdCursor = 0;
     let isPoweredOn = false;
     let apiReady = false;
     let player = null;
     let volumeLevel = 70;
     let osdTimer = null;
 
+    function normalizeExternalUrl(rawUrl) {
+      const value = String(rawUrl || '').trim();
+      if (!value || value === '#') return '#';
+      if (/^(https?:\/\/|\/|#)/i.test(value)) return value;
+      return `https://${value}`;
+    }
+
     function extractYoutubeId(input) {
       const s = (input || '').trim();
       const match = s.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
       return match ? match[1] : s;
+    }
+
+    function isCommercialChannel(ch) {
+      const txt = `${ch?.num || ''} ${ch?.name || ''}`.toLowerCase();
+      return /comercial|comerciais|propaganda|intervalo|vinheta/.test(txt);
     }
 
     function injectAdCode(container, html) {
@@ -477,7 +586,7 @@
         if (data.type === 'image' && data.img) {
           el.classList.add('has-content');
           const a = document.createElement('a');
-          a.href = data.url || '#';
+          a.href = normalizeExternalUrl(data.url);
           a.target = '_blank';
           a.rel = 'noopener noreferrer';
           const img = document.createElement('img');
@@ -501,17 +610,88 @@
       });
     }
 
+    function renderChannelsStrip() {
+      const strip = document.getElementById('channelsStrip');
+      const tooltip = document.getElementById('hoverTooltip');
+      strip.innerHTML = '';
+
+      config.channels.forEach((ch, idx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'channel-card' + (idx === currentChannel ? ' active' : '');
+        card.title = ch.desc || ch.name || '';
+        card.innerHTML = `
+          <div class="channel-card-num">${ch.num || `CH ${String(idx + 1).padStart(2, '0')}`}</div>
+          <div class="channel-card-name">${ch.name || 'Canal'}</div>
+        `;
+
+        card.addEventListener('mouseenter', e => {
+          if (!ch.desc) return;
+          tooltip.textContent = ch.desc;
+          tooltip.classList.add('show');
+          moveTooltip(e);
+        });
+        card.addEventListener('mousemove', moveTooltip);
+        card.addEventListener('mouseleave', () => tooltip.classList.remove('show'));
+
+        card.addEventListener('click', () => {
+          if (strip.dataset.wasDragged === '1') return;
+          selectChannel(idx);
+        });
+
+        strip.appendChild(card);
+      });
+    }
+
+    function moveTooltip(e) {
+      const tooltip = document.getElementById('hoverTooltip');
+      const x = Math.min(window.innerWidth - 295, e.clientX + 12);
+      const y = Math.max(8, e.clientY - 56);
+      tooltip.style.left = `${x}px`;
+      tooltip.style.top = `${y}px`;
+    }
+
+    function initDragScroll() {
+      const strip = document.getElementById('channelsStrip');
+      let isDown = false;
+      let startX = 0;
+      let scrollLeft = 0;
+
+      strip.addEventListener('mousedown', e => {
+        isDown = true;
+        strip.dataset.wasDragged = '0';
+        strip.classList.add('dragging');
+        startX = e.pageX - strip.offsetLeft;
+        scrollLeft = strip.scrollLeft;
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!isDown) return;
+        isDown = false;
+        strip.classList.remove('dragging');
+        setTimeout(() => { strip.dataset.wasDragged = '0'; }, 40);
+      });
+
+      strip.addEventListener('mousemove', e => {
+        if (!isDown) return;
+        const x = e.pageX - strip.offsetLeft;
+        const walk = x - startX;
+        if (Math.abs(walk) > 6) strip.dataset.wasDragged = '1';
+        strip.scrollLeft = scrollLeft - walk * 1.3;
+      });
+    }
+
     function applyConfigToSite() {
-      document.getElementById('buscadorLink').href = config.buscadorUrl || 'https://www.retrogle.online';
+      document.getElementById('buscadorLink').href = normalizeExternalUrl(config.buscadorUrl || 'https://www.retrogle.online');
 
       const menuWrap = document.getElementById('customMenuLinks');
       menuWrap.innerHTML = '';
       (config.menuLinks || []).forEach(link => {
         const a = document.createElement('a');
         a.className = 'hud-btn';
-        a.href = link.url || '#';
+        a.href = normalizeExternalUrl(link.url);
         a.target = '_blank';
-        a.rel = 'noopener';
+        a.rel = 'noopener noreferrer';
         a.textContent = link.label || 'LINK';
         menuWrap.appendChild(a);
       });
@@ -522,6 +702,7 @@
         config.channels = DEFAULT_CONFIG.channels;
       }
       if (currentChannel >= config.channels.length) currentChannel = 0;
+      renderChannelsStrip();
       updateProgramInfo();
     }
 
@@ -541,10 +722,22 @@
     /* YouTube Player */
     function onYouTubeIframeAPIReady() { apiReady = true; }
 
-    function createOrLoadPlayer() {
+    function getCurrentVideoId() {
+      if (playMode === 'schedule' && schedulePlayingAd) {
+        const adChannels = config.channels.filter(isCommercialChannel);
+        const pool = adChannels.flatMap(c => c.videos || []);
+        if (pool.length) {
+          return extractYoutubeId(pool[scheduleAdCursor % pool.length]);
+        }
+      }
       const ch = config.channels[currentChannel];
-      if (!ch || !ch.videos?.length || !apiReady) return;
-      const vid = extractYoutubeId(ch.videos[currentVideoIndex] || ch.videos[0]);
+      if (!ch || !ch.videos?.length) return '';
+      return extractYoutubeId(ch.videos[currentVideoIndex % ch.videos.length]);
+    }
+
+    function createOrLoadPlayer() {
+      const vid = getCurrentVideoId();
+      if (!vid || !apiReady) return;
 
       if (!player) {
         player = new YT.Player('ytPlayer', {
@@ -552,8 +745,8 @@
           playerVars: { autoplay: 1, rel: 0, modestbranding: 1 },
           events: {
             onReady: e => { e.target.setVolume(volumeLevel); e.target.playVideo(); },
-            onStateChange: e => { if (e.data === YT.PlayerState.ENDED) nextVideo(); },
-            onError: () => nextVideo()
+            onStateChange: e => { if (e.data === YT.PlayerState.ENDED) handleVideoEnded(); },
+            onError: () => handleVideoEnded()
           }
         });
       } else {
@@ -565,10 +758,15 @@
       const ch = config.channels[currentChannel];
       const info = document.getElementById('programInfo');
       if (!isPoweredOn || !ch) {
-        info.textContent = 'Informações sobre a programação — Clique em "LIGAR TV" para sintonizar';
-      } else {
-        info.textContent = `${ch.num} — ${ch.name} • ${ch.desc || ''}`;
+        info.textContent = 'Clique em "LIGAR TV" ou escolha um canal abaixo';
+        return;
       }
+      if (playMode === 'schedule' && schedulePlayingAd) {
+        info.textContent = `INTERVALO COMERCIAL • Voltando para ${ch.num} — ${ch.name}`;
+        return;
+      }
+      const modeTag = playMode === 'shuffle' ? ' [ALEATÓRIO]' : playMode === 'schedule' ? ' [GRADE TV]' : '';
+      info.textContent = `${ch.num} — ${ch.name}${modeTag} • ${ch.desc || ''}`;
     }
 
     function togglePower() {
@@ -594,23 +792,84 @@
       setTimeout(() => noise.classList.remove('active'), duration);
     }
 
-    function changeChannel(dir) {
-      if (!config.channels.length) return;
-      currentChannel = (currentChannel + dir + config.channels.length) % config.channels.length;
+    function selectChannel(idx) {
+      currentChannel = idx;
       currentVideoIndex = 0;
+      schedulePlayingAd = false;
+      renderChannelsStrip();
       if (!isPoweredOn) { togglePower(); return; }
       updateProgramInfo();
       triggerStatic(350);
-      showOSD(config.channels[currentChannel].num);
+      showOSD(config.channels[currentChannel]?.num || 'CH 01');
       createOrLoadPlayer();
     }
 
-    function nextVideo() {
+    function changeChannel(dir) {
+      if (!config.channels.length) return;
+      const next = (currentChannel + dir + config.channels.length) % config.channels.length;
+      selectChannel(next);
+    }
+
+    function setPlayMode(mode) {
+      playMode = mode;
+      schedulePlayingAd = false;
+      document.getElementById('modeChannel').classList.toggle('active', mode === 'channel');
+      document.getElementById('modeShuffle').classList.toggle('active', mode === 'shuffle');
+      document.getElementById('modeSchedule').classList.toggle('active', mode === 'schedule');
+      updateProgramInfo();
+      if (isPoweredOn && mode === 'shuffle') handleVideoEnded();
+    }
+
+    function handleVideoEnded() {
+      if (!isPoweredOn) return;
+
+      if (playMode === 'shuffle') {
+        const allItems = [];
+        config.channels.forEach((ch, chIdx) => {
+          (ch.videos || []).forEach((vid, vIdx) => allItems.push({ chIdx, vIdx, vid }));
+        });
+        if (allItems.length > 1) {
+          const pick = allItems[Math.floor(Math.random() * allItems.length)];
+          currentChannel = pick.chIdx;
+          currentVideoIndex = pick.vIdx;
+          renderChannelsStrip();
+        }
+        triggerStatic(280);
+        updateProgramInfo();
+        createOrLoadPlayer();
+        return;
+      }
+
+      if (playMode === 'schedule') {
+        const adPool = config.channels.filter(isCommercialChannel).flatMap(c => c.videos || []);
+        if (!schedulePlayingAd && adPool.length) {
+          schedulePlayingAd = true;
+          scheduleAdCursor++;
+          triggerStatic(260);
+          updateProgramInfo();
+          createOrLoadPlayer();
+          return;
+        }
+        schedulePlayingAd = false;
+        const contentChannels = config.channels.map((c, idx) => ({ c, idx })).filter(x => !isCommercialChannel(x.c));
+        if (contentChannels.length) {
+          scheduleContentCursor = (scheduleContentCursor + 1) % contentChannels.length;
+          const target = contentChannels[scheduleContentCursor];
+          currentChannel = target.idx;
+          currentVideoIndex = (currentVideoIndex + 1) % Math.max(1, (target.c.videos || []).length);
+          renderChannelsStrip();
+        }
+        triggerStatic(280);
+        updateProgramInfo();
+        createOrLoadPlayer();
+        return;
+      }
+
       const ch = config.channels[currentChannel];
       if (!ch || !ch.videos?.length) return;
       currentVideoIndex = (currentVideoIndex + 1) % ch.videos.length;
-      if (!isPoweredOn) return;
       triggerStatic(280);
+      updateProgramInfo();
       createOrLoadPlayer();
     }
 
@@ -637,6 +896,7 @@
       osdTimer = setTimeout(() => osd.classList.remove('show'), 2200);
     }
 
+    initDragScroll();
     applyConfigToSite();
     loadRemoteConfig();
   </script>
