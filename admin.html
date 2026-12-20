@@ -3,9 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Painel Admin — TV Retrôgle</title>  
-  <link rel="icon" type="image/webp" href="/assets/logo-tv-retrogle.webp" />
-  <link rel="apple-touch-icon" href="/assets/logo-tv-retrogle.webp" />
+  <title>Painel Admin — TV Retrôgle</title>
   <style>
     :root {
       --bg: #070c14;
@@ -79,17 +77,8 @@
       gap: 10px;
     }
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .field label {
-      font-size: 12px;
-      font-weight: 700;
-      color: #cbd5e1;
-    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; font-weight: 700; color: #cbd5e1; }
 
     input, select, textarea {
       background: #020617;
@@ -102,19 +91,9 @@
       width: 100%;
     }
 
-    textarea {
-      min-height: 82px;
-      font-family: monospace;
-      resize: vertical;
-    }
+    textarea { min-height: 82px; font-family: monospace; resize: vertical; }
 
-    .row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .row > input, .row > select { flex: 1; min-width: 140px; }
 
     button {
@@ -136,22 +115,12 @@
     button.danger { background: var(--danger); border-color: #ef4444; color: #fecaca; }
     button.tab-btn.active { background: var(--accent); border-color: #7dd3fc; color: #fff; }
 
-    .status {
-      font-size: 13px;
-      font-weight: 600;
-      color: #38bdf8;
-      min-height: 18px;
-    }
-
+    .status { font-size: 13px; font-weight: 600; color: #38bdf8; min-height: 18px; }
     .status.error { color: #f87171; }
     .status.ok { color: #4ade80; }
-
     .hidden { display: none !important; }
 
-    #loginView {
-      max-width: 420px;
-      margin: 60px auto;
-    }
+    #loginView { max-width: 420px; margin: 60px auto; }
 
     .footer {
       padding: 14px 20px;
@@ -167,7 +136,6 @@
 </head>
 <body>
 
-  <!-- TELA DE LOGIN -->
   <div class="container" id="loginView">
     <div class="header">
       <h2>🔒 Painel TV Retrôgle</h2>
@@ -182,7 +150,6 @@
     </div>
   </div>
 
-  <!-- PAINEL PRINCIPAL -->
   <div class="container hidden" id="panelView">
     <div class="header">
       <h2>⚙️ Editor Ao Vivo — TV Retrôgle</h2>
@@ -196,17 +163,16 @@
     <div class="tabs">
       <button class="tab-btn active" data-tab="tab-channels" onclick="switchTab(this)">Canais & Vídeos</button>
       <button class="tab-btn" data-tab="tab-banners" onclick="switchTab(this)">Banners</button>
+      <button class="tab-btn" data-tab="tab-sponsors" onclick="switchTab(this)">Patrocinadores</button>
       <button class="tab-btn" data-tab="tab-menu" onclick="switchTab(this)">Menu & Links</button>
     </div>
 
     <div class="body">
-      <!-- ABA CANAIS -->
       <div class="tab-pane active" id="tab-channels">
         <div id="channelsEditor" style="display:flex;flex-direction:column;gap:12px;"></div>
         <button class="primary" onclick="addChannel()">+ Adicionar Canal</button>
       </div>
 
-      <!-- ABA BANNERS -->
       <div class="tab-pane" id="tab-banners">
         <div class="card">
           <strong>Lateral Esquerda</strong>
@@ -233,7 +199,15 @@
         </div>
       </div>
 
-      <!-- ABA MENU -->
+      <div class="tab-pane" id="tab-sponsors">
+        <div class="card">
+          <strong>Logos no canto inferior esquerdo da tela</strong>
+          <span style="font-size:12px;color:#94a3b8;">Alternam automaticamente na ordem cadastrada (mínimo 5s, padrão 15s).</span>
+          <div id="sponsorsEditor" style="display:flex;flex-direction:column;gap:10px;"></div>
+          <button class="primary" onclick="addSponsor()">+ Adicionar Patrocinador</button>
+        </div>
+      </div>
+
       <div class="tab-pane" id="tab-menu">
         <div class="card">
           <div class="field">
@@ -266,6 +240,7 @@
       buscadorUrl: 'https://www.retrogle.online',
       menuLinks: [],
       channels: [],
+      sponsors: [],
       banners: {
         leftMode: 'single',
         left: [{ type: 'placeholder' }, { type: 'placeholder' }],
@@ -280,16 +255,11 @@
       el.className = 'status' + (type ? ' ' + type : '');
     }
 
-    function getPassword() {
-      return sessionStorage.getItem(PASS_KEY) || '';
-    }
+    function getPassword() { return sessionStorage.getItem(PASS_KEY) || ''; }
 
     function login() {
       const pass = document.getElementById('passwordInput').value.trim();
-      if (!pass) {
-        setStatus('loginStatus', 'Digite a senha.', 'error');
-        return;
-      }
+      if (!pass) { setStatus('loginStatus', 'Digite a senha.', 'error'); return; }
       sessionStorage.setItem(PASS_KEY, pass);
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('panelView').classList.remove('hidden');
@@ -332,6 +302,7 @@
         buscadorUrl: data.buscadorUrl || 'https://www.retrogle.online',
         menuLinks: Array.isArray(data.menuLinks) ? data.menuLinks : [],
         channels: Array.isArray(data.channels) ? data.channels : [],
+        sponsors: Array.isArray(data.sponsors) ? data.sponsors : [],
         banners: {
           leftMode: data.banners?.leftMode || 'single',
           left: [
@@ -353,6 +324,7 @@
       document.getElementById('rightMode').value = config.banners.rightMode;
       renderBannerInputs('left');
       renderBannerInputs('right');
+      renderSponsorsEditor();
       document.getElementById('cfgBuscador').value = config.buscadorUrl;
       renderMenuEditor();
     }
@@ -432,6 +404,39 @@
       }
     }
 
+    function renderSponsorsEditor() {
+      const wrap = document.getElementById('sponsorsEditor');
+      wrap.innerHTML = '';
+      config.sponsors.forEach((sp, idx) => {
+        const box = document.createElement('div');
+        box.className = 'card';
+        box.innerHTML = `
+          <div class="row">
+            <input type="text" data-sp-name="${idx}" value="${escapeAttr(sp.name || '')}" placeholder="Nome da loja / marca" />
+            <input type="number" min="5" max="120" data-sp-sec="${idx}" value="${Number(sp.seconds) || 15}" placeholder="Segundos" style="max-width:115px;" />
+            <button class="danger" onclick="removeSponsor(${idx})">Remover</button>
+          </div>
+          <div class="row">
+            <input type="text" data-sp-logo="${idx}" value="${escapeAttr(sp.logo || '')}" placeholder="URL da logo (PNG/WEBP transparente)" />
+            <input type="text" data-sp-url="${idx}" value="${escapeAttr(sp.url || '')}" placeholder="Link opcional (https://...)" />
+          </div>
+        `;
+        wrap.appendChild(box);
+      });
+    }
+
+    function addSponsor() {
+      syncSponsorsDraftFromDom();
+      config.sponsors.push({ name: '', logo: '', url: '', seconds: 15 });
+      renderSponsorsEditor();
+    }
+
+    function removeSponsor(idx) {
+      syncSponsorsDraftFromDom();
+      config.sponsors.splice(idx, 1);
+      renderSponsorsEditor();
+    }
+
     function renderMenuEditor() {
       const wrap = document.getElementById('menuLinksEditor');
       wrap.innerHTML = '';
@@ -491,6 +496,19 @@
       });
     }
 
+    function syncSponsorsDraftFromDom() {
+      config.sponsors.forEach((sp, idx) => {
+        const nEl = document.querySelector(`[data-sp-name="${idx}"]`);
+        const sEl = document.querySelector(`[data-sp-sec="${idx}"]`);
+        const lEl = document.querySelector(`[data-sp-logo="${idx}"]`);
+        const uEl = document.querySelector(`[data-sp-url="${idx}"]`);
+        if (nEl) sp.name = nEl.value.trim();
+        if (sEl) sp.seconds = Math.max(5, Number(sEl.value) || 15);
+        if (lEl) sp.logo = lEl.value.trim();
+        if (uEl) sp.url = uEl.value.trim();
+      });
+    }
+
     function syncMenuDraftFromDom() {
       const bEl = document.getElementById('cfgBuscador');
       if (bEl) config.buscadorUrl = bEl.value.trim();
@@ -505,6 +523,7 @@
     function syncAllFromDom() {
       syncChannelsDraftFromDom();
       syncBannerDraftFromDom();
+      syncSponsorsDraftFromDom();
       syncMenuDraftFromDom();
     }
 
